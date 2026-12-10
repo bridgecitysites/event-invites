@@ -20,7 +20,7 @@ All run 2026-12-10 in a headless Chrome with Playwright (🟢 our test). Scripts
 - Sound heard on a real phone (the test machine has no speakers).
 - iPhone HEVC videos.
 - The text and email reply buttons on a real phone.
-- Hosting before this repo's Pages site (see the end of this file for the live check).
+- Live hosting: GitHub Pages could not be switched on from the build session (the API was blocked). Turn it on in Settings, Pages (main, root), then open the live address and run a real scan.
 
 ## Running the tests
 
