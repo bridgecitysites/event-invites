@@ -20,7 +20,7 @@ All run 2026-12-10 in a headless Chrome with Playwright (🟢 our test). Scripts
 - Sound heard on a real phone (the test machine has no speakers).
 - iPhone HEVC videos.
 - The text and email reply buttons on a real phone.
-- Live hosting: GitHub Pages could not be switched on from the build session (the API was blocked). Turn it on in Settings, Pages (main, root), then open the live address and run a real scan.
+- Hosted on GitHub Pages (2026-12-10, 🟢 our check in Chrome): the maker loads at the live address, the QR library loads from `vendor/`, and the address field fills in `.../event-invites/invites/` by itself. Still to check: a real invitation file in `invites/`, and a phone scan of a printed card.
 
 ## Running the tests
 

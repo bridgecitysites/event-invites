@@ -4,6 +4,8 @@ The maker and the invitations are static files, so GitHub Pages hosts both.
 
 ## Setup
 
+Done 2026-12-10: the repository was made public (the free plan cannot publish Pages from a private repo) and Pages was switched on in Settings, Pages. Making the repo public and the first Pages save were done by the owner approving GitHub's confirmation.
+
 - Source: branch `main`, folder `/` (root).
 - Address: `https://bridgecitysites.github.io/event-invites/`
 - `.nojekyll` is in the root so Pages serves files as they are.

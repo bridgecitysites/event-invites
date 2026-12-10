@@ -16,3 +16,4 @@ This is the "Scan to invite" app (Bridge City R&D idea V-018), built for the own
 ## Changelog
 
 - 2026-12-10: moved the prototype (versions 1 to 5) into this repo from the R&D repo and the Claude artifact; vendored the QR library; default address on GitHub Pages.
+- 2026-12-10: repository made public and GitHub Pages switched on (main, root). Live at https://bridgecitysites.github.io/event-invites/

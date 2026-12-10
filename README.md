@@ -2,7 +2,7 @@
 
 A card with a QR code goes in a gift basket or bouquet. The person scans it and opens a private invitation page with the details, an opening animation, and a reply back to the sender. Built 2026-12-10 for the owner's **personal use** (siblings, family, friends), not for sale.
 
-- **Live page (the maker):** https://bridgecitysites.github.io/event-invites/ (only works once GitHub Pages is switched on; see [docs/hosting.md](docs/hosting.md))
+- **Live page (the maker):** https://bridgecitysites.github.io/event-invites/ (live since 2026-12-10; see [docs/hosting.md](docs/hosting.md))
 - **No server, no database, no accounts.** One HTML file plus one vendored library. Nothing is stored anywhere except the invitation files you choose to upload.
 
 ## How it works in one minute
