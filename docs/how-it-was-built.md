@@ -1,0 +1,57 @@
+# How it was built (2026-12-10)
+
+The app was built in one afternoon (Saskatchewan time) in a chat between the owner and Claude, working for Bridge City R&D. This file records each request in order, so the reasoning survives.
+
+## 0. The idea (15:02)
+
+The owner wanted an app where a gift (flowers, a basket) carries a paper card with a QR code. Scanning it opens an invitation page for a date or other event. The appeal is the physical gift, so sending a link or text defeats the point. He asked R&D to think about ways to improve it without changing the core, and to find the quickest build.
+
+R&D researched it and logged it as V-018: see [research-v018.md](research-v018.md). The main finding was that pieces exist already (QR video cards for flowers, QR RSVP pages) and that trust is the biggest problem, because the FTC has warned about QR codes on unexpected packages.
+
+## 1. "Let's just build this as something for myself" (15:45)
+
+The owner read the candid verdict (a small product, not venture-sized) and chose personal use: a way to make a sibling or relative feel the effort. That removed the selling questions and let the build be a single self-contained page.
+
+**First version:** a maker page that writes the invitation and a 4 by 6 inch printable card with a QR, and an invitation page opened by the QR. Data lived in the link itself (`#i` plus base64url JSON), so nothing was stored anywhere.
+
+## 2. Pictures, preview, animation, shapes (16:01)
+
+The owner asked for:
+- A card picture and a separate invitation-page picture (for example his brother's dog, or a family-trip collage).
+- A smaller QR, or a picture blended into the code. Blending into the code was refused because it can break the scan, so the code sits on a white plate with a size slider and a dot-size meter instead.
+- A preview of what the scanner sees.
+- A grand opening animation that he can choose.
+- Card shapes: a pirate ship plus three more, and keep the rectangle. Chosen: pirate ship, heart, dog bone, ticket.
+
+**Decisions:** a long link with a picture inside is too dense for a QR, and the dog bone failed to decode that way. So the default became **page-file mode**: the maker downloads the invitation as its own small HTML file, and the QR carries only a short address to it. All five shapes then decoded in tests.
+
+## 3. Blend and GIFs (16:55, 16:56)
+
+- The invitation picture now fades into the white message square instead of sitting behind a plain white box.
+- Uploads may be GIFs. The printed card uses the first frame, since paper cannot move.
+- The owner can upload his own opening animation.
+
+## 4. Sound and entrance styles (17:08)
+
+- Own sound upload, with a volume slider and a Play test. It starts on the recipient's Open tap, because phones allow sound only after a tap.
+- Eight entrance and exit styles for an uploaded animation: zoom out and fade, drop from the ceiling, pop and burst, slide, rise, spin, flip, fade. The invitation card appears as the animation leaves.
+
+## 5. MP4 opening animation (17:16)
+
+- MP4 and WebM uploads. The video's own sound is detected and used automatically. A separately uploaded sound replaces it and mutes the video. Seconds on screen are filled from the video length.
+
+## 6. Move to this repo (17:25)
+
+The owner asked for everything about the creation to be saved here, so it can be rebuilt from the repo, and for hosting through GitHub. This repo holds the source, the docs, the tests, and the hosted invitation files.
+
+## Problems met and how they were fixed
+
+| Problem | Fix |
+|---|---|
+| Link-mode QR too dense on small shapes; the bone did not decode | Page-file mode (short address) became the default |
+| Cut line showed overlap lines on shapes made of several parts (bone, ship) | Draw the outline as an inner ring (erosion) so joined shapes give one clean line; the bone was rebuilt as a single outline from arcs |
+| Heart text clipped at the tip | Shorter sub text, lines moved up |
+| Ship looked like a box | Redrawn with two sails, mast, pennant and curved hull |
+| Copy-reply button invisible (dark on dark) | CSS fix inside the white sheet |
+| Double full stop in the date line | Strip a trailing full stop |
+| Artifact preview sandbox blocks print, mailto and direct downloads, and its link is private | Declared the downloads capability; real use needs public hosting, which is why this repo and GitHub Pages exist |

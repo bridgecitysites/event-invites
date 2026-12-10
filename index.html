@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan to invite</title>
+<meta name="claude:search" content="A tool for making a printable card with a QR code that opens a private, animated invitation page when scanned, meant to be tucked into a gift basket or bouquet. The sender uploads one picture for the card and another for the invitation page, picks a card shape such as a pirate ship, heart, dog bone or ticket, chooses an opening animation, and the recipient replies Yes, Another time or Let me think by text or email. Also known as a QR code invitation card maker or gift card invite. Dark plum look with a rose accent.">
+<style id="s1">
+/* single world: dark plum ink, rose accent, mint for yes. Layout: form left, outputs right; one column under 860px */
+:root{--ink:#16111f;--ink2:#201a2e;--line:#3a3150;--text:#f1ecf8;--mute:#a79fba;--rose:#ec5577;--rose2:#ff8aa3;--mint:#63d2ae;--paper:#fbf8fc;--display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;background:var(--ink);color:var(--text);font:16px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;text-wrap:balance}
+a{color:var(--rose2)}button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--rose2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style id="s2">
+.wrap{max-width:1160px;margin:0 auto;padding:28px 16px 64px}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;margin-bottom:24px}
+.top h1{font-size:clamp(28px,5vw,44px);font-weight:800}
+.top p{margin:0;color:var(--mute);max-width:46ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.col{display:grid;gap:24px;min-width:0}
+.panel{background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}
+.panel h2{font-size:22px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.row{grid-template-columns:1fr}}
+label{display:block;font-size:14px;font-weight:700;margin:12px 0 4px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0;font-weight:400}
+input,textarea,select{width:100%;background:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+input[type=range]{padding:0;accent-color:var(--rose);height:32px}
+input[type=checkbox]{width:auto;accent-color:var(--rose)}
+input[type=file]{padding:8px}
+textarea{min-height:96px;resize:vertical}
+.chk{display:flex;gap:10px;align-items:center;font-weight:500;margin:12px 0 0}
+.chk input{width:20px;height:20px;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--ink);cursor:pointer;text-decoration:none;font-weight:700}
+.btn.rose{background:var(--rose);border-color:var(--rose);color:#190a10}
+.btn.mint{background:var(--mint);border-color:var(--mint);color:#06241a}
+.btn:hover{filter:brightness(1.1)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.meter{height:8px;border-radius:99px;background:var(--ink);border:1px solid var(--line);overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;width:0;background:var(--mint);transition:width .2s}
+.meter.tight i{background:#f0b44c}.meter.bad i{background:var(--rose)}
+.status{font-size:14px;margin-top:8px}
+.qrbox{display:flex;flex-direction:column;align-items:center;gap:12px}
+#card{width:min(100%,420px);height:auto;background:repeating-conic-gradient(#2a2238 0 25%,#221b30 0 50%) 0 0/24px 24px;border-radius:6px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.steps{margin:0;padding-left:20px;color:var(--mute)}
+.steps li{margin:4px 0}
+.copybox{width:100%;font-size:12px;min-height:64px;word-break:break-all}
+.shapes{display:flex;flex-wrap:wrap;gap:8px}
+.shp{display:grid;gap:4px;justify-items:center;padding:8px 6px;width:92px;min-height:0;font-size:13px}
+.shp canvas{width:64px;height:64px}
+.shp[aria-pressed=true]{border-color:var(--rose);background:#2d2040;box-shadow:0 0 0 1px var(--rose)}
+.thumb{display:flex;align-items:center;gap:12px;margin-top:8px}
+.thumb img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.sub{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}
+/* invitation page (shared with the standalone page file) */
+.stage{--bgimg:none;position:relative;min-height:100vh;background-color:var(--ink);background-image:var(--bgimg);background-size:cover;background-position:center;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 40% at 50% 0%,rgba(236,85,119,.2),transparent)}
+.stage.hasbg::before{background:linear-gradient(rgba(12,7,20,.3),rgba(12,7,20,.7))}
+.stage.pvs{min-height:640px;border-radius:12px}
+.inv{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:20px 16px 56px}
+.pvs .inv{padding-top:16px;padding-bottom:28px}
+.from{display:flex;align-items:center;gap:10px;font-size:14px;color:#cfc6e0;margin-bottom:18px}
+.from b{color:#fff}
+.seal{width:44px;height:44px;border-radius:50%;background:var(--rose);display:grid;place-items:center;color:#190a10;font-family:var(--display);font-weight:800;font-size:20px;flex:none}
+.env{background:linear-gradient(160deg,#2a2140,#1c1630);border:1px solid var(--line);border-radius:18px;padding:36px 22px;text-align:center;color:var(--text)}
+.hasbg .env{background:rgba(22,17,31,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.env h2{font-size:clamp(26px,7vw,36px);margin:10px 0 8px}
+.env p{color:#cfc6e0;margin:0 0 20px}
+.env.burst{animation:burst .45s ease-in forwards}
+@keyframes burst{to{transform:scale(1.12) rotate(-2deg);opacity:0}}
+.sheet{background:var(--paper);color:#241a2f;border-radius:18px;padding:28px 22px;animation:rise .6s ease both;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.sheet{position:relative;overflow:hidden}
+.hero{position:absolute;left:0;right:0;top:0;height:210px;background-image:var(--bgimg);background-size:cover;background-position:center;-webkit-mask-image:linear-gradient(#000 12%,transparent 100%);mask-image:linear-gradient(#000 12%,transparent 100%);pointer-events:none}
+.hasbg .sheet{padding-top:150px}
+.sheet>*{position:relative}
+.sheet>.hero{position:absolute}
+@keyframes rise{from{transform:translateY(24px) scale(.97);opacity:.01}to{transform:none;opacity:1}}
+.sheet h2{font-size:clamp(28px,8vw,40px);font-weight:800;color:#2b1238}
+.sheet .tag{color:#6e5c80;border-color:#cdbfe0}
+.sheet .msg{white-space:pre-wrap;font-size:18px;margin:14px 0 18px}
+.facts{display:grid;gap:10px;margin:0 0 18px}
+.fact{border-left:4px solid var(--rose);padding:2px 0 2px 12px}
+.fact small{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#6e5c80}
+.fact div{font-size:18px;font-weight:700}
+.ask{display:grid;gap:10px}
+.sheet .btn:not(.mint){background:#fff;border-color:#cdbfe0;color:#2b1238}
+.sheet .btn.mint{color:#06241a}
+.ask .btn{min-height:50px}
+.reply{margin-top:16px;border-top:1px dashed #cdbfe0;padding-top:16px}
+.reply p{margin:0 0 8px}
+.reply pre{white-space:pre-wrap;background:#fff;border:1px solid #e2d8ee;border-radius:8px;padding:10px;font:15px/1.4 var(--body);margin:0 0 10px}
+.note{margin-top:18px;font-size:13px;color:#cfc6e0;text-align:center}
+.sheet .note{color:#6e5c80}
+.past{background:#f0b44c;color:#2a1c00;border-radius:10px;padding:8px 12px;font-weight:700;margin-bottom:14px}
+.hide{display:none!important}
+.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+.fxf{position:fixed}
+.fxc{position:absolute;inset:0;z-index:8;pointer-events:none;display:grid;place-items:center;overflow:hidden}
+.fxc.fxf{position:fixed}
+.fxc img,.fxc video{width:100%;height:100%;object-fit:cover}
+.fxc.mid img,.fxc.mid video{width:auto;height:auto;max-width:86%;max-height:70%;object-fit:contain;filter:drop-shadow(0 10px 40px rgba(0,0,0,.5))}
+.curt{position:absolute;top:0;bottom:0;width:51%;z-index:7;pointer-events:none;background:repeating-linear-gradient(90deg,#6f0f2d 0 22px,#9c1a40 22px 44px,#6f0f2d 44px 66px);box-shadow:inset 0 -90px 120px rgba(0,0,0,.55);transition:transform 1.5s cubic-bezier(.7,0,.3,1)}
+.curt.f{position:fixed}
+.curt.l{left:0}.curt.r{right:0}
+.curt.l.open{transform:translateX(-103%)}.curt.r.open{transform:translateX(103%)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="vendor/qrcode.js"></script>
+<script>
+"use strict";
+/* ===== Shared runtime. These named functions are copied into every standalone invitation page file. ===== */
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function enc(o) {
+  var bytes = new TextEncoder().encode(JSON.stringify(o)), s = "";
+  bytes.forEach(function (b) { s += String.fromCharCode(b); });
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function dec(t) {
+  t = t.replace(/-/g, "+").replace(/_/g, "/");
+  while (t.length % 4) t += "=";
+  var s = atob(t), u = new Uint8Array(s.length);
+  for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(u));
+}
+function clean(o) {
+  var out = {}, keys = { f: 40, t: 40, h: 60, m: 400, d: 16, p: 80, a: 120, c: 80, k: 4, x: 12 };
+  Object.keys(keys).forEach(function (k) { out[k] = String(o && o[k] != null ? o[k] : "").slice(0, keys[k]); });
+  if (out.k !== "mail") out.k = "sms";
+  return out;
+}
+function whenText(d) {
+  if (!d) return "";
+  var dt = new Date(d);
+  if (isNaN(dt)) return "";
+  return dt.toLocaleString("en-CA", { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+function stamp(dt) { var p = function (n) { return String(n).padStart(2, "0"); }; return dt.getFullYear() + p(dt.getMonth() + 1) + p(dt.getDate()) + "T" + p(dt.getHours()) + p(dt.getMinutes()) + "00"; }
+
+/* Opening animations: fireworks, confetti, coins, curtains. Draws on a canvas over the host and removes itself. */
+function playFx(host, kind, fixed, cust) {
+  if (!kind || kind === "none") return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (kind === "custom") {
+    if (!cust || !cust.src) return;
+    var wrap = el("div", "fxc" + (fixed ? " fxf" : "") + (cust.mode === "center" ? " mid" : "")), im;
+    if (cust.kind === "video") {
+      var bin = atob(cust.src.slice(cust.src.indexOf(",") + 1)), u8 = new Uint8Array(bin.length);
+      for (var bi = 0; bi < bin.length; bi++) u8[bi] = bin.charCodeAt(bi);
+      var burl = URL.createObjectURL(new Blob([u8], { type: cust.src.slice(5, cust.src.indexOf(";")) || "video/mp4" }));
+      im = document.createElement("video"); im.playsInline = true; im.setAttribute("playsinline", ""); im.loop = false;
+      im.muted = !(cust.vsound && !cust.audio); im.src = burl;
+      setTimeout(function () { URL.revokeObjectURL(burl); }, Math.max(1, Math.min(30, Number(cust.secs) || 4)) * 1000 + 2000);
+      var vp = im.play(); if (vp && vp.catch) vp.catch(function () { im.muted = true; try { im.play(); } catch (e) {} });
+    } else { im = document.createElement("img"); im.src = cust.src; im.alt = ""; }
+    wrap.appendChild(im); host.appendChild(wrap);
+    var secs = Math.max(1, Math.min(30, Number(cust.secs) || 4)), total = secs * 1000;
+    var T = Math.min(900, total * .3), X = Math.min(800, total * .28);
+    var STY = {
+      fade: { enter: [{ opacity: 0 }, { opacity: 1 }], exit: [{ opacity: 1 }, { opacity: 0 }] },
+      zoomout: { enter: [{ opacity: 0, transform: "scale(1.6)" }, { opacity: 1, transform: "scale(1.2)" }], drift: [{ transform: "scale(1)" }, { transform: "scale(.78)" }], exit: [{ opacity: 1, transform: "scale(1.2)" }, { opacity: 0, transform: "scale(.6)" }] },
+      drop: { enter: [{ transform: "translateY(-125%)" }, { transform: "translateY(0)" }], ease: "cubic-bezier(.3,1.45,.5,1)", exit: [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(.88)" }] },
+      pop: { enter: [{ opacity: 0, transform: "scale(0)" }, { opacity: 1, transform: "scale(1)" }], ease: "cubic-bezier(.3,1.7,.5,1)", exit: [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(1.5)" }] },
+      slide: { enter: [{ transform: "translateX(-110%)" }, { transform: "translateX(0)" }], exit: [{ transform: "translateX(0)" }, { transform: "translateX(110%)" }] },
+      rise: { enter: [{ transform: "translateY(115%)" }, { transform: "translateY(0)" }], exit: [{ transform: "translateY(0)" }, { transform: "translateY(-115%)" }] },
+      spin: { enter: [{ opacity: 0, transform: "rotate(-540deg) scale(0)" }, { opacity: 1, transform: "rotate(0) scale(1)" }], exit: [{ opacity: 1, transform: "rotate(0) scale(1)" }, { opacity: 0, transform: "rotate(360deg) scale(0)" }] },
+      flip: { enter: [{ opacity: 0, transform: "perspective(900px) rotateY(90deg)" }, { opacity: 1, transform: "perspective(900px) rotateY(0)" }], exit: [{ opacity: 1, transform: "perspective(900px) rotateY(0)" }, { opacity: 0, transform: "perspective(900px) rotateY(-90deg)" }] }
+    };
+    var sty = STY[cust.style] || STY.fade;
+    if (wrap.animate) {
+      wrap.animate(sty.enter, { duration: T, easing: sty.ease || "ease-out", fill: "both" });
+      if (sty.drift) im.animate(sty.drift, { duration: total, easing: "linear", fill: "both" });
+      setTimeout(function () { var ex = wrap.animate(sty.exit, { duration: X, easing: "ease-in", fill: "both" }); ex.onfinish = function () { wrap.remove(); }; }, Math.max(T, total - X));
+    }
+    setTimeout(function () { wrap.remove(); }, total + 400);
+    return;
+  }
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  var cv = document.createElement("canvas"); cv.className = "fx" + (fixed ? " fxf" : ""); host.appendChild(cv);
+  var ctx = cv.getContext("2d"), W = 0, H = 0;
+  var r0 = host.getBoundingClientRect(); W = fixed ? window.innerWidth : r0.width; H = fixed ? window.innerHeight : r0.height;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var P = [], ev = [], t0 = null, last = 0, dur = 5;
+  var pal = ["#ffd166", "#ec5577", "#63d2ae", "#8ecae6", "#ffffff", "#f4a261", "#c77dff"];
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function pick() { return pal[(Math.random() * pal.length) | 0]; }
+  function burst(x, y, n) { var c1 = pick(), c2 = pick(); for (var i = 0; i < n; i++) { var a = rnd(0, 6.283), s = rnd(40, 300) * (H / 700); P.push({ k: "s", x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rnd(.9, 1.7), age: 0, c: i % 3 ? c1 : c2 }); } }
+  function rocket(x, ty) { P.push({ k: "r", x: x, y: H, ty: ty, vy: -H * 1.15, life: 9, age: 0 }); }
+  function conf(x, dir, n) { for (var i = 0; i < n; i++) { var a = rnd(.75, 1.35); P.push({ k: "c", x: x, y: H + 10, vx: dir * Math.cos(a) * rnd(.25, .75) * H * 1.1, vy: -Math.sin(a) * rnd(.7, 1.2) * H, w: rnd(7, 13), h: rnd(10, 18), rot: rnd(0, 6.28), vr: rnd(-9, 9), ph: rnd(0, 6.28), life: rnd(3, 4.5), age: 0, c: pick() }); } }
+  function coin() { P.push({ k: "k", x: rnd(.04, .96) * W, y: -30, vx: rnd(-25, 25), vy: rnd(.3, .55) * H, r: rnd(10, 17), sp: rnd(3, 7), ph: rnd(0, 6.28), life: 9, age: 0 }); }
+  if (kind === "fireworks") { for (var i = 0; i < 10; i++) (function (i) { ev.push({ t: i * .38, fn: function () { rocket(rnd(.12, .88) * W, rnd(.1, .45) * H); } }); })(i); [3.7, 3.85, 4].forEach(function (t) { ev.push({ t: t, fn: function () { rocket(rnd(.15, .85) * W, rnd(.1, .4) * H); } }); }); dur = 6.2; }
+  if (kind === "confetti") { [0, .5, 1.2].forEach(function (t, i) { ev.push({ t: t, fn: function () { conf(0, 1, 90 - i * 15); conf(W, -1, 90 - i * 15); } }); }); dur = 5; }
+  if (kind === "coins") { for (var j = 0; j < 80; j++) ev.push({ t: j * .045, fn: coin }); dur = 6; }
+  if (kind === "curtains") {
+    var cl = el("div", "curt l" + (fixed ? " f" : "")), cr = el("div", "curt r" + (fixed ? " f" : "")); host.appendChild(cl); host.appendChild(cr);
+    setTimeout(function () { cl.classList.add("open"); cr.classList.add("open"); }, 700);
+    setTimeout(function () { cl.remove(); cr.remove(); }, 2700);
+    [1.1, 1.7].forEach(function (t) { ev.push({ t: t, fn: function () { conf(0, 1, 80); conf(W, -1, 80); } }); }); dur = 5.5;
+  }
+  function frame(ts) {
+    if (t0 === null) { t0 = ts; last = ts; }
+    var t = (ts - t0) / 1000, dt = Math.min(.05, (ts - last) / 1000); last = ts;
+    while (ev.length && ev[0].t <= t) ev.shift().fn();
+    if (kind === "fireworks") { ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = "source-over"; }
+    else ctx.clearRect(0, 0, W, H);
+    for (var i = P.length - 1; i >= 0; i--) {
+      var p = P[i]; p.age += dt;
+      if (p.k === "r") { p.y += p.vy * dt; ctx.fillStyle = "#fff6d6"; ctx.fillRect(p.x - 1.5, p.y, 3, 14); if (p.y <= p.ty) { burst(p.x, p.y, 70); P.splice(i, 1); } continue; }
+      if (p.k === "s") { p.vy += 140 * (H / 700) * dt; p.vx *= Math.pow(.35, dt); p.vy *= Math.pow(.5, dt); p.x += p.vx * dt; p.y += p.vy * dt; var al = Math.max(0, 1 - p.age / p.life); ctx.globalAlpha = al; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 2.6, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; if (p.age > p.life) P.splice(i, 1); continue; }
+      if (p.k === "c") { p.vy += H * 1.2 * dt; p.vx *= Math.pow(.45, dt); p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c; ctx.globalAlpha = Math.min(1, (p.life - p.age) * 2); ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.max(.15, Math.abs(Math.cos(p.age * 7 + p.ph)))); ctx.restore(); if (p.age > p.life || p.y > H + 40) P.splice(i, 1); continue; }
+      if (p.k === "k") { p.x += p.vx * dt; p.y += p.vy * dt; var sx = Math.cos(p.ph + p.age * p.sp); ctx.save(); ctx.translate(p.x, p.y); ctx.scale(Math.max(.12, Math.abs(sx)), 1); ctx.fillStyle = "#ffcf4a"; ctx.strokeStyle = "#b9791a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, p.r, 0, 6.283); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#ffe597"; ctx.beginPath(); ctx.arc(0, 0, p.r * .55, 0, 6.283); ctx.fill(); ctx.restore(); if (p.y > H + 40) P.splice(i, 1); }
+    }
+    if (t < dur || P.length || ev.length) requestAnimationFrame(frame); else cv.remove();
+  }
+  requestAnimationFrame(frame);
+}
+
+/* The invitation page. opts: { bg: picture as a data address, contained: inside the maker's preview, autoOpen: start already opened } */
+function renderInvite(root, data, opts) {
+  opts = opts || {};
+  var d = clean(data), contained = !!opts.contained;
+  root.textContent = "";
+  var stage = el("div", "stage" + (contained ? " pvs" : "") + (opts.bg ? " hasbg" : ""));
+  if (opts.bg) stage.style.setProperty("--bgimg", 'url("' + opts.bg + '")');
+  root.appendChild(stage);
+  var box = el("div", "inv"); stage.appendChild(box);
+  var sender = d.f || "Someone who thought of you";
+  var from = el("div", "from");
+  from.appendChild(el("div", "seal", (sender[0] || "?").toUpperCase()));
+  var ft = el("div"); ft.appendChild(document.createTextNode("A card from ")); ft.appendChild(el("b", "", sender));
+  from.appendChild(ft); box.appendChild(from);
+
+  function openSheet() {
+    box.textContent = ""; box.appendChild(from);
+    if (!contained) { try { window.scrollTo(0, 0); } catch (e) {} }
+    var sh = el("div", "sheet"); box.appendChild(sh);
+    if (opts.bg) sh.appendChild(el("div", "hero"));
+    var dt = d.d ? new Date(d.d) : null;
+    if (dt && !isNaN(dt) && dt < new Date() && !contained) sh.appendChild(el("div", "past", "This date has passed. You can still reply to " + sender + "."));
+    if (d.t) sh.appendChild(el("div", "tag", "For " + d.t));
+    sh.appendChild(el("h2", "", d.h || "You're invited"));
+    if (d.m) sh.appendChild(el("p", "msg", d.m));
+    var facts = el("div", "facts"); sh.appendChild(facts);
+    function fact(l, v) { var f = el("div", "fact"); f.appendChild(el("small", "", l)); f.appendChild(el("div", "", v)); facts.appendChild(f); return f; }
+    if (whenText(d.d)) fact("When", whenText(d.d));
+    if (d.p) fact("Where", d.p);
+    var ask = el("div", "ask"); sh.appendChild(ask);
+    var after = el("div", "after hide"); sh.appendChild(after);
+    var reply = el("div", "reply hide"); sh.appendChild(reply);
+    function showReply(kind) {
+      var w = whenText(d.d), text;
+      if (kind === "yes") text = "Yes, I'd love to." + (w ? " See you " + w.replace(/\.$/, "") + "." : "");
+      else if (kind === "other") text = "I'd love to, but could we find a different time?";
+      else text = "Thank you for the invitation. I need a little time to think, and I'll get back to you soon.";
+      reply.textContent = "";
+      reply.appendChild(el("p", "", "Send this to " + sender + ":"));
+      reply.appendChild(el("pre", "", text));
+      var b = el("div", "btns");
+      if (d.c) {
+        var a = el("a", "btn mint", d.k === "mail" ? "Open in email" : "Open in messages");
+        a.href = d.k === "mail"
+          ? "mailto:" + d.c + "?subject=" + encodeURIComponent("Re: " + (d.h || "Your invitation")) + "&body=" + encodeURIComponent(text)
+          : "sms:" + d.c.replace(/[^\d+]/g, "") + "?&body=" + encodeURIComponent(text);
+        b.appendChild(a);
+      }
+      var cp = el("button", "btn", "Copy reply"); cp.type = "button";
+      cp.onclick = function () { try { navigator.clipboard.writeText(text).then(function () { cp.textContent = "Copied"; }, function () { cp.textContent = "Select the text above"; }); } catch (e) { cp.textContent = "Select the text above"; } };
+      b.appendChild(cp); reply.appendChild(b);
+      reply.classList.remove("hide");
+      if (kind === "yes") {
+        after.textContent = "";
+        if (d.a) { var f = el("div", "fact"); f.appendChild(el("small", "", "Address")); f.appendChild(el("div", "", d.a)); after.appendChild(f); }
+        var ab = el("div", "btns");
+        if (dt && !isNaN(dt)) {
+          var end = new Date(dt.getTime() + 2 * 3600000);
+          var g = el("a", "btn", "Add to Google Calendar");
+          g.href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(d.h || "Invitation") + "&dates=" + stamp(dt) + "/" + stamp(end) + "&location=" + encodeURIComponent(d.a || d.p);
+          g.target = "_blank"; g.rel = "noopener"; ab.appendChild(g);
+          var ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//scan-to-invite//EN\r\nBEGIN:VEVENT\r\nUID:" + stamp(dt) + "-" + enc(d).length + "@scan-to-invite\r\nDTSTAMP:" + stamp(new Date()) + "\r\nDTSTART:" + stamp(dt) + "\r\nDTEND:" + stamp(end) + "\r\nSUMMARY:" + (d.h || "Invitation").replace(/[\r\n,;]/g, " ") + "\r\nLOCATION:" + (d.a || d.p).replace(/[\r\n,;]/g, " ") + "\r\nEND:VEVENT\r\nEND:VCALENDAR";
+          var ia = el("a", "btn", "Download calendar file");
+          ia.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics); ia.download = "invitation.ics"; ab.appendChild(ia);
+        }
+        if (d.a || d.p) {
+          var m = el("a", "btn", "Open map");
+          m.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(d.a || d.p);
+          m.target = "_blank"; m.rel = "noopener"; ab.appendChild(m);
+        }
+        after.appendChild(ab); after.classList.remove("hide");
+      } else after.classList.add("hide");
+    }
+    [["yes", "Yes, I'll be there", "btn mint"], ["other", "Another time?", "btn"], ["maybe", "Let me think", "btn"]].forEach(function (x) {
+      var b = el("button", x[2], x[1]); b.type = "button"; b.onclick = function () { showReply(x[0]); }; ask.appendChild(b);
+    });
+    sh.appendChild(el("p", "note", "This page never asks for a password, a payment or an app. Your reply goes only to " + sender + ", from your own phone."));
+  }
+
+  if (opts.autoOpen) { openSheet(); return; }
+  var env = el("div", "env");
+  env.appendChild(el("div", "tag", "Sealed"));
+  env.appendChild(el("h2", "", "This one is for you"));
+  env.appendChild(el("p", "", "Open it when you're ready."));
+  var ob = el("button", "btn rose", "Open the card"); ob.type = "button";
+  ob.onclick = function () {
+    ob.disabled = true;
+    var rm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try {
+      if (window.__siA) window.__siA.pause();
+      if (opts.fx && opts.fx.audio) { var au = new Audio(opts.fx.audio); au.volume = Math.max(0, Math.min(1, (opts.fx.vol == null ? 80 : opts.fx.vol) / 100)); window.__siA = au; var pr = au.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    } catch (e) {}
+    playFx(stage, d.x, !contained, opts.fx);
+    if (rm) { openSheet(); return; }
+    var hold = (d.x === "custom" && opts.fx && opts.fx.src) ? Math.max(450, Math.min(30, Math.max(1, Number(opts.fx.secs) || 4)) * 1000 - 500) : 450;
+    env.classList.add("burst"); setTimeout(openSheet, hold);
+  };
+  env.appendChild(ob); box.appendChild(env);
+  box.appendChild(el("p", "note", "Nothing is saved. The whole invitation is inside this page."));
+}
+
+/* ===== Maker ===== */
+var $ = function (id) { return document.getElementById(id); };
+
+function rr(p, x, y, w, h, r) { p.moveTo(x + r, y); p.lineTo(x + w - r, y); p.arcTo(x + w, y, x + w, y + r, r); p.lineTo(x + w, y + h - r); p.arcTo(x + w, y + h, x + w - r, y + h, r); p.lineTo(x + r, y + h); p.arcTo(x, y + h, x, y + h - r, r); p.lineTo(x, y + r); p.arcTo(x, y, x + r, y, r); p.closePath(); }
+
+/* Card shapes. Sizes are pixels at 300 per inch. head/send/sub place the words, qr is the box the code sits in. */
+var SHAPES = {
+  rect: { name: "Rectangle", W: 1200, H: 1800,
+    path: function () { var p = new Path2D(); rr(p, 0, 0, 1200, 1800, 50); return p; },
+    head: { x: 80, y: 250, w: 1040, size: 96, align: "left" }, send: { x: 80, y: 1640, size: 48, align: "left" }, sub: { x: 80, y: 1704, size: 34 },
+    qr: { x: 1140, y: 1740, max: 460, anchor: "br" } },
+  ship: { name: "Pirate ship", W: 1200, H: 1800,
+    path: function () {
+      var p = new Path2D();
+      p.moveTo(60, 1120); p.quadraticCurveTo(600, 1250, 1140, 1120); p.bezierCurveTo(1100, 1480, 1010, 1670, 860, 1710); p.lineTo(340, 1710); p.bezierCurveTo(190, 1670, 100, 1480, 60, 1120); p.closePath();
+      p.moveTo(340, 250); p.bezierCurveTo(480, 215, 720, 215, 860, 250); p.bezierCurveTo(880, 360, 870, 450, 840, 520); p.bezierCurveTo(700, 545, 500, 545, 360, 520); p.bezierCurveTo(330, 450, 320, 360, 340, 250); p.closePath();
+      p.moveTo(220, 590); p.bezierCurveTo(400, 540, 800, 540, 980, 590); p.bezierCurveTo(1020, 780, 1010, 930, 940, 1060); p.bezierCurveTo(780, 1110, 420, 1110, 260, 1060); p.bezierCurveTo(190, 930, 180, 780, 220, 590); p.closePath();
+      p.rect(568, 110, 64, 1100);
+      p.moveTo(632, 120); p.lineTo(860, 185); p.lineTo(632, 250); p.closePath();
+      return p;
+    },
+    head: { x: 600, y: 745, w: 620, size: 70, align: "center" }, send: { x: 600, y: 955, size: 44, align: "center" }, sub: { x: 600, y: 1005, size: 30 },
+    qr: { x: 600, y: 1440, max: 400, anchor: "c" } },
+  heart: { name: "Heart", W: 1500, H: 1400,
+    path: function () {
+      var p = new Path2D();
+      p.moveTo(750, 1330); p.bezierCurveTo(300, 1000, 40, 760, 40, 430); p.bezierCurveTo(40, 200, 220, 60, 430, 60); p.bezierCurveTo(600, 60, 700, 160, 750, 290); p.bezierCurveTo(800, 160, 900, 60, 1070, 60); p.bezierCurveTo(1280, 60, 1460, 200, 1460, 430); p.bezierCurveTo(1460, 760, 1200, 1000, 750, 1330); p.closePath();
+      return p;
+    },
+    head: { x: 750, y: 360, w: 760, size: 80, align: "center" }, send: { x: 750, y: 1085, size: 44, align: "center" }, sub: { x: 750, y: 1130, size: 28 },
+    qr: { x: 750, y: 790, max: 440, anchor: "c" } },
+  bone: { name: "Dog bone", W: 2100, H: 800,
+    path: function () {
+      var p = new Path2D();
+      var a = 1.109, PI = Math.PI;
+      p.moveTo(420, 230); p.lineTo(1680, 230); p.arc(1870, 230, 190, PI, 2 * PI + a); p.arc(1870, 570, 190, -a, PI); p.lineTo(420, 570);
+      p.arc(230, 570, 190, 0, 4.251); p.arc(230, 230, 190, 2.032, 2 * PI); p.closePath();
+      return p;
+    },
+    head: { x: 470, y: 390, w: 900, size: 70, align: "left" }, send: { x: 470, y: 500, size: 44, align: "left" }, sub: { x: 470, y: 548, size: 30 },
+    qr: { x: 1580, y: 400, max: 320, anchor: "c" } },
+  ticket: { name: "Ticket", W: 1800, H: 800,
+    path: function () {
+      var p = new Path2D(), W = 1800, H = 800, r = 40, n = 46, px = 1260;
+      p.moveTo(r, 0); p.lineTo(px - n, 0); p.arc(px, 0, n, Math.PI, 0, true); p.lineTo(W - r, 0); p.arcTo(W, 0, W, r, r);
+      p.lineTo(W, H / 2 - n); p.arc(W, H / 2, n, 1.5 * Math.PI, .5 * Math.PI, true); p.lineTo(W, H - r); p.arcTo(W, H, W - r, H, r);
+      p.lineTo(px + n, H); p.arc(px, H, n, 0, Math.PI, true); p.lineTo(r, H); p.arcTo(0, H, 0, H - r, r);
+      p.lineTo(0, H / 2 + n); p.arc(0, H / 2, n, .5 * Math.PI, -.5 * Math.PI, true); p.lineTo(0, r); p.arcTo(0, 0, r, 0, r); p.closePath();
+      return p;
+    },
+    head: { x: 120, y: 330, w: 1000, size: 84, align: "left" }, send: { x: 120, y: 620, size: 50, align: "left" }, sub: { x: 120, y: 676, size: 34 },
+    qr: { x: 1530, y: 400, max: 400, anchor: "c" }, perf: 1260 }
+};
+var ORDER = ["rect", "ship", "heart", "bone", "ticket"];
+var FX = [["fireworks", "Fireworks"], ["confetti", "Confetti cannons"], ["coins", "Gold coin shower"], ["curtains", "Stage curtains and confetti"], ["custom", "Your own upload (GIF or picture)"], ["none", "No animation"]];
+var SAMPLE = { f: "Sam", t: "Alex", h: "Dinner with me?", m: "I couldn't send just flowers. Say yes and I'll book the table.", d: "", p: "Your pick of the river-valley patios", a: "", c: "", k: "sms", x: "fireworks" };
+var S = { shape: "rect", cardImg: null, invSrc: "", fxSrc: "", fxKind: "image", fxSound: false, audio: "", audioName: "", rid: Math.random().toString(36).slice(2, 6), fnEdited: false, fileMode: false };
+
+function nextFriday7() { var t = new Date(); t.setDate(t.getDate() + ((5 - t.getDay() + 7) % 7 || 7)); var p = function (n) { return String(n).padStart(2, "0"); }; return t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate()) + "T19:00"; }
+
+function loadPic(file, maxDim, keepMotion, maxBytes) {
+  return new Promise(function (res, rej) {
+    var fr = new FileReader();
+    fr.onerror = function () { rej(new Error("read")); };
+    fr.onload = function () {
+      var raw = fr.result, motion = keepMotion && /^data:image\/(gif|webp)/i.test(raw), im = new Image();
+      im.onerror = function () { rej(new Error("image")); };
+      im.onload = function () {
+        if (motion) {
+          if (maxBytes && file.size > maxBytes) { rej(new Error("big:" + (file.size / 1048576).toFixed(1))); return; }
+          res({ src: raw, img: im, bytes: file.size, kept: true }); return;
+        }
+        var sc = Math.min(1, maxDim / Math.max(im.width, im.height)), w = Math.round(im.width * sc), h = Math.round(im.height * sc);
+        var c = document.createElement("canvas"); c.width = w; c.height = h;
+        var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+        var src = c.toDataURL("image/jpeg", .82), im2 = new Image();
+        im2.onload = function () { res({ src: src, img: im2, bytes: Math.round(src.length * .75), kept: false }); }; im2.src = src;
+      };
+      im.src = raw;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+function findBytes(arr, pat) {
+  var n = pat.length, c0 = pat.charCodeAt(0);
+  outer: for (var i = 0, L = arr.length - n; i <= L; i++) {
+    if (arr[i] !== c0) continue;
+    for (var j = 1; j < n; j++) if (arr[i + j] !== pat.charCodeAt(j)) continue outer;
+    return true;
+  }
+  return false;
+}
+function loadVideo(file, maxBytes) {
+  return new Promise(function (res, rej) {
+    if (file.size > maxBytes) { rej(new Error("big:" + (file.size / 1048576).toFixed(1))); return; }
+    var fr = new FileReader();
+    fr.onerror = function () { rej(new Error("read")); };
+    fr.onload = function () {
+      var arr = new Uint8Array(fr.result);
+      var hasAudio = findBytes(arr, "soun") || findBytes(arr, "A_OPUS") || findBytes(arr, "A_VORBIS") || findBytes(arr, "A_AAC");
+      var url = URL.createObjectURL(new Blob([arr], { type: file.type || "video/mp4" })), v = document.createElement("video");
+      v.preload = "metadata"; v.muted = true;
+      v.onerror = function () { URL.revokeObjectURL(url); rej(new Error("video")); };
+      v.onloadedmetadata = function () {
+        if (!v.videoWidth) { URL.revokeObjectURL(url); rej(new Error("video")); return; }
+        var fr2 = new FileReader();
+        fr2.onload = function () { res({ src: fr2.result, url: url, bytes: file.size, duration: v.duration, hasAudio: hasAudio, kept: true }); };
+        fr2.readAsDataURL(file);
+      };
+      v.src = url;
+    };
+    fr.readAsArrayBuffer(file);
+  });
+}
+async function saveFile(name, blob) {
+  try { if (window.claude && claude.use) { var dl = await claude.use("downloads"); if (dl) { await dl.save({ filename: name, data: blob }); return "saved"; } } }
+  catch (e) { if (e && e.code === "declined") return "declined"; }
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  return "saved";
+}
+function folder(b) { b = b.split("#")[0].split("?")[0]; if (/\/$/.test(b)) return b; if (/\.html?$/i.test(b)) return b.replace(/[^\/]*$/, ""); return b + "/"; }
+
+function buildInviteFile(o, bg, fx) {
+  var css = $("s1").textContent + $("s2").textContent;
+  var fns = [el, enc, dec, clean, whenText, stamp, playFx, renderInvite].map(String).join("\n");
+  var json = JSON.stringify({ d: clean(o), bg: bg || "", fx: fx || null }).replace(/</g, "\\u003c");
+  return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>An invitation for you</title>' +
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap"><style>' + css + '</style></head><body><div id="app"></div><script>"use strict";\nvar __I=' + json + ';\n' + fns +
+    '\nrenderInvite(document.getElementById("app"),__I.d,{bg:__I.bg,fx:__I.fx});<\/script></body></html>';
+}
+
+function buildMaker(root) {
+  SAMPLE.d = nextFriday7();
+  var w = el("div", "wrap"), top = el("div", "top");
+  top.appendChild(el("h1", "", "Scan to invite"));
+  top.appendChild(el("p", "", "Tuck a printed card into a gift. They scan it and open a private, animated invitation with your picture, your message and a one-tap reply."));
+  w.appendChild(top);
+  var grid = el("div", "grid"); w.appendChild(grid);
+  var L = el("div", "col"), R = el("div", "col"); grid.appendChild(L); grid.appendChild(R);
+
+  /* 1 words */
+  var p1 = el("div", "panel"); L.appendChild(p1);
+  p1.appendChild(el("h2", "", "1. Write the invitation"));
+  p1.appendChild(el("p", "hint", "Filled with an example. Replace every field."));
+  function lab(parent, id, text) { var l = el("label", "", text); l.htmlFor = id; parent.appendChild(l); }
+  function input(parent, id, text, type, hint) { var c = el("div"); lab(c, id, text); var i = el("input"); i.id = id; i.type = type || "text"; c.appendChild(i); if (hint) c.appendChild(el("p", "hint", hint)); parent.appendChild(c); return i; }
+  var r1 = el("div", "row"); p1.appendChild(r1);
+  input(r1, "f", "Your first name", "text", "Shown first, so they know who it is from.");
+  input(r1, "t", "Their first name");
+  input(p1, "h", "Headline");
+  lab(p1, "m", "Your message"); var ta0 = el("textarea"); ta0.id = "m"; ta0.rows = 4; p1.appendChild(ta0);
+  p1.appendChild(el("p", "hint", "Keep it short if the code carries the message. A page file has no such limit."));
+  var r2 = el("div", "row"); p1.appendChild(r2);
+  input(r2, "d", "Date and time", "datetime-local"); input(r2, "p", "Place name");
+  input(p1, "a", "Street address (shown after they say Yes)", "text", "For a first date, pick a public place. The address is inside the page, so only give the card to the person you invite.");
+  var r3 = el("div", "row"); p1.appendChild(r3);
+  (function () { var c = el("div"); lab(c, "k", "Replies go by"); var s = el("select"); s.id = "k"; [["sms", "Text message"], ["mail", "Email"]].forEach(function (o) { var op = el("option", "", o[1]); op.value = o[0]; s.appendChild(op); }); c.appendChild(s); r3.appendChild(c); })();
+  input(r3, "c", "Your number or email", "text", "Stored only inside the page you hand out.");
+
+  /* 2 pictures */
+  var p2 = el("div", "panel"); L.appendChild(p2);
+  p2.appendChild(el("h2", "", "2. Pictures and opening"));
+  lab(p2, "cpic", "Picture for the card");
+  var cpic = el("input"); cpic.type = "file"; cpic.id = "cpic"; cpic.accept = "image/*"; p2.appendChild(cpic);
+  var cth = el("div", "thumb hide"); var cim = el("img"); cim.alt = "Card picture"; cth.appendChild(cim); var crm = el("button", "btn", "Remove"); crm.type = "button"; cth.appendChild(crm); p2.appendChild(cth);
+  p2.appendChild(el("p", "hint", "It fills the whole card, behind the words and the code. A GIF prints as its first frame."));
+  function slider(id, text, min, max, val) { lab(p2, id, text); var s = el("input"); s.type = "range"; s.id = id; s.min = min; s.max = max; s.value = val; p2.appendChild(s); return s; }
+  slider("zm", "Zoom", 100, 300, 100); slider("px", "Move left or right", 0, 100, 50); slider("py", "Move up or down", 0, 100, 50);
+  var sub = el("div", "sub"); p2.appendChild(sub);
+  lab(sub, "ipic", "Picture for the invitation page");
+  var ipic = el("input"); ipic.type = "file"; ipic.id = "ipic"; ipic.accept = "image/*"; sub.appendChild(ipic);
+  var ith = el("div", "thumb hide"); var iim = el("img"); iim.alt = "Invitation picture"; ith.appendChild(iim); var iinfo = el("span", "hint"); ith.appendChild(iinfo); var irm = el("button", "btn", "Remove"); irm.type = "button"; ith.appendChild(irm); sub.appendChild(ith);
+  sub.appendChild(el("p", "hint", "Becomes the background of the page they open, and melts into the white card that holds your message. It can be a GIF, which keeps moving on the page. It can differ from the card picture. A picture makes the invitation its own page file (see step 4)."));
+  var sub2 = el("div", "sub"); p2.appendChild(sub2);
+  lab(sub2, "x", "Opening animation");
+  var xs = el("select"); xs.id = "x"; FX.forEach(function (o) { var op = el("option", "", o[1]); op.value = o[0]; xs.appendChild(op); }); sub2.appendChild(xs);
+  sub2.appendChild(el("p", "hint", "Plays when they tap Open the card. Try each one in the preview at the bottom."));
+  lab(sub2, "xpic", "Or upload your own opening animation (GIF, picture or MP4 video)");
+  var xpic = el("input"); xpic.type = "file"; xpic.id = "xpic"; xpic.accept = "image/gif,image/webp,image/png,image/jpeg,video/mp4,video/webm,.mp4,.m4v"; sub2.appendChild(xpic);
+  var xth = el("div", "thumb hide"); var xim = el("img"); xim.alt = "Opening animation"; xth.appendChild(xim); var xvid = document.createElement("video"); xvid.muted = true; xvid.loop = true; xvid.setAttribute("playsinline", ""); xvid.className = "hide"; xvid.style.cssText = "width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)"; xth.appendChild(xvid); var xinfo = el("span", "hint"); xth.appendChild(xinfo); var xrm = el("button", "btn", "Remove"); xrm.type = "button"; xth.appendChild(xrm); sub2.appendChild(xth);
+  var xr = el("div", "row"); sub2.appendChild(xr);
+  (function () { var c = el("div"); lab(c, "xm", "How it shows"); var s2 = el("select"); s2.id = "xm"; [["full", "Fills the screen"], ["center", "Centered, over the page"]].forEach(function (o) { var op = el("option", "", o[1]); op.value = o[0]; s2.appendChild(op); }); c.appendChild(s2); xr.appendChild(c); })();
+  (function () { var c = el("div"); lab(c, "xs", "Seconds on screen"); var r = el("input"); r.type = "range"; r.id = "xs"; r.min = 2; r.max = 10; r.value = 4; c.appendChild(r); xr.appendChild(c); })();
+  sub2.appendChild(el("p", "hint", "A GIF cannot say when it ends, so you pick how long it stays. The invitation card appears as your animation leaves. A GIF or picture over 6 MB, or a video over 8 MB, is refused to keep the page fast on phones. For video, use the usual H.264 MP4 (what phones and most editors make) and keep it under about 15 seconds. The length is set from the video for you."));
+  (function () {
+    var c = el("div"); lab(c, "xst", "How your upload arrives and leaves");
+    var s3 = el("select"); s3.id = "xst";
+    [["zoomout", "Opens big, slowly zooms out, fades away"], ["drop", "Drops from the ceiling, then fades"], ["pop", "Pops in, then bursts out"], ["slide", "Slides across the screen"], ["rise", "Rises from the bottom, leaves upward"], ["spin", "Spins in, spins away"], ["flip", "Flips in, flips away"], ["fade", "Simple fade"]].forEach(function (o) { var op = el("option", "", o[1]); op.value = o[0]; s3.appendChild(op); });
+    c.appendChild(s3); c.appendChild(el("p", "hint", "Applies to your uploaded animation. The built-in fireworks, confetti, coins and curtains have their own motion."));
+    sub2.appendChild(c);
+  })();
+  var asub = el("div", "sub"); sub2.appendChild(asub);
+  lab(asub, "apic", "Your own sound");
+  var apic = el("input"); apic.type = "file"; apic.id = "apic"; apic.accept = "audio/*"; asub.appendChild(apic);
+  var ath = el("div", "thumb hide"); var ainfo = el("span", "hint"); ath.appendChild(ainfo);
+  var aplay = el("button", "btn", "Play"); aplay.type = "button"; ath.appendChild(aplay);
+  var arm = el("button", "btn", "Remove"); arm.type = "button"; ath.appendChild(arm); asub.appendChild(ath);
+  lab(asub, "av", "Volume"); var av = el("input"); av.type = "range"; av.id = "av"; av.min = 10; av.max = 100; av.value = 80; asub.appendChild(av);
+  asub.appendChild(el("p", "hint", "If your MP4 has its own sound, that sound is used automatically and you can skip this. Upload a sound here only if the video is silent or you want to replace its sound. MP3, WAV, M4A or OGG, up to 3 MB and about 20 seconds. It starts the moment they tap Open the card, with whichever animation you chose. Phones only allow sound after a tap, which is why it waits for that tap."));
+
+  /* 3 shape */
+  var p3 = el("div", "panel"); R.appendChild(p3);
+  p3.appendChild(el("h2", "", "3. Card shape and code"));
+  var shw = el("div", "shapes"); p3.appendChild(shw);
+  var shBtns = {};
+  ORDER.forEach(function (k) {
+    var b = el("button", "btn shp"); b.type = "button"; b.setAttribute("aria-pressed", k === S.shape ? "true" : "false");
+    var ic = el("canvas"); ic.width = 128; ic.height = 128; var sh = SHAPES[k], x = ic.getContext("2d"), sc = Math.min(116 / sh.W, 116 / sh.H);
+    x.translate((128 - sh.W * sc) / 2, (128 - sh.H * sc) / 2); x.scale(sc, sc); x.fillStyle = "#ec5577"; x.fill(sh.path());
+    b.appendChild(ic); b.appendChild(el("span", "", sh.name)); shw.appendChild(b); shBtns[k] = b;
+    b.onclick = function () { S.shape = k; ORDER.forEach(function (j) { shBtns[j].setAttribute("aria-pressed", j === k ? "true" : "false"); }); later(); };
+  });
+  lab(p3, "qs", "Code size"); var qs = el("input"); qs.type = "range"; qs.id = "qs"; qs.min = 55; qs.max = 100; qs.value = 80; p3.appendChild(qs);
+  p3.appendChild(el("p", "hint", "Smaller leaves more room for your picture. The meter below tells you when it gets too small to scan."));
+  var cutl = el("label", "chk"); var cut = el("input"); cut.type = "checkbox"; cut.id = "cut"; cut.checked = true; cutl.appendChild(cut); cutl.appendChild(document.createTextNode("Draw a dashed cut line for scissors")); p3.appendChild(cutl);
+  input(p3, "cl", "Words on the card", "text");
+
+  /* 4 where */
+  var p4 = el("div", "panel"); R.appendChild(p4);
+  p4.appendChild(el("h2", "", "4. Where the invitation lives"));
+  var fml = el("label", "chk"); var fm = el("input"); fm.type = "checkbox"; fm.id = "fm"; fml.appendChild(fm); fml.appendChild(document.createTextNode("Save the invitation as its own page file")); p4.appendChild(fml);
+  p4.appendChild(el("p", "hint", "Gives a short, easy-to-scan code and allows a picture and a long message. You upload one small file to any web host. Without it, the whole invitation rides inside the code."));
+  lab(p4, "base", "Web address of your folder"); var bi = el("input"); bi.id = "base"; bi.type = "url"; bi.placeholder = "https://example.com/invite/"; p4.appendChild(bi);
+  try { if (/^https:\/\/[^\/]*\.github\.io\//.test(location.href)) bi.value = folder(location.href) + "invites/"; } catch (e) {}
+  p4.appendChild(el("p", "hint", "Where you will put the file (or this maker, without a page file). Until you fill it in, the code uses a placeholder address."));
+  var fnw = el("div", "hide"); fnw.id = "fnw"; lab(fnw, "fn", "Page file name"); var fni = el("input"); fni.id = "fn"; fnw.appendChild(fni);
+  fnw.appendChild(el("p", "hint", "The random letters keep strangers from guessing the address."));
+  var dbtn = el("div", "btns"); var dpg = el("button", "btn mint", "Download the invitation page file"); dpg.type = "button"; dbtn.appendChild(dpg); fnw.appendChild(dbtn);
+  p4.appendChild(fnw);
+
+  /* 5 card */
+  var p5 = el("div", "panel"); R.appendChild(p5);
+  p5.appendChild(el("h2", "", "5. Print the card"));
+  var qb = el("div", "qrbox"); p5.appendChild(qb);
+  var cv = el("canvas"); cv.id = "card"; qb.appendChild(cv);
+  var meter = el("div", "meter"); meter.appendChild(el("i")); p5.appendChild(meter);
+  var st = el("div", "status"); st.id = "status"; p5.appendChild(st);
+  var bt = el("div", "btns"); p5.appendChild(bt);
+  var dl = el("button", "btn rose", "Download card image"); dl.type = "button"; bt.appendChild(dl);
+  var tl = el("button", "btn", "Copy the code's address"); tl.type = "button"; bt.appendChild(tl);
+  var ta = el("textarea", "copybox"); ta.id = "link"; ta.readOnly = true; ta.style.marginTop = "12px"; p5.appendChild(ta);
+  var pinfo = el("p", "hint"); pinfo.id = "pinfo"; p5.appendChild(pinfo);
+
+  /* 6 preview */
+  var p6 = el("div", "panel"); R.appendChild(p6);
+  p6.appendChild(el("h2", "", "What they see"));
+  var pb = el("div", "btns"); pb.style.marginTop = "0"; p6.appendChild(pb);
+  var rp = el("button", "btn rose", "Replay the opening"); rp.type = "button"; pb.appendChild(rp);
+  p6.appendChild(el("p", "hint", "Press Replay, then Open the card inside the preview to see the animation."));
+  var pv = el("div"); pv.id = "pv"; pv.style.marginTop = "12px"; p6.appendChild(pv);
+  var p7 = el("div", "panel"); R.appendChild(p7);
+  p7.appendChild(el("h2", "", "Before you give it"));
+  var ol = el("ol", "steps"); p7.appendChild(ol);
+  ["Scan the printed card with your own phone, and with a friend's phone.", "Check the date, the place and the reply button on the invitation.", "Tell them a card is coming, or sign it by hand, so the code is not a mystery.", "Never put a payment or login on this kind of page."].forEach(function (t) { ol.appendChild(el("li", "", t)); });
+  root.appendChild(w);
+
+  /* defaults */
+  Object.keys(SAMPLE).forEach(function (k) { $(k).value = SAMPLE[k]; });
+  $("cl").value = "There's a question inside."; fm.checked = true;
+  try { var sb = localStorage.getItem("si-base"); if (sb) bi.value = sb; } catch (e) {}
+
+  var ids = ["f", "t", "h", "m", "d", "p", "a", "k", "c", "x"], timer = null;
+  function read() { var o = {}; ids.forEach(function (k) { o[k] = $(k).value; }); return clean(o); }
+  function autoFn(o) {
+    var s = (o.t || "invitation").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "invitation";
+    var dd = (o.d || "").slice(5, 10).replace("-", "");
+    return s + (dd ? "-" + dd : "") + "-" + S.rid + ".html";
+  }
+  function wrapText(ctx, text, x, y, maxW, lh, maxLines, align) {
+    ctx.textAlign = align || "left";
+    var words = String(text).split(/\s+/), line = "", n = 1;
+    for (var i = 0; i < words.length; i++) {
+      var test = line ? line + " " + words[i] : words[i];
+      if (ctx.measureText(test).width > maxW && line) { ctx.fillText(line, x, y); y += lh; line = words[i]; if (++n > maxLines) return y; } else line = test;
+    }
+    if (line) { ctx.fillText(line, x, y); y += lh; }
+    return y;
+  }
+  function currentUrl(o) {
+    var b = bi.value.trim();
+    if (S.fileMode) return folder(b || "https://example.com/invite/") + $("fn").value;
+    return (b || location.href.split("#")[0]).split("#")[0] + "#i" + enc(o);
+  }
+  function draw() {
+    var o = read();
+    S.fileMode = fm.checked || !!S.invSrc || !!S.fxSrc || !!S.audio;
+    fm.checked = S.fileMode; fm.disabled = !!(S.invSrc || S.fxSrc || S.audio);
+    fnw.classList.toggle("hide", !S.fileMode);
+    if (!S.fnEdited) fni.value = autoFn(o);
+    var url = currentUrl(o); ta.value = url;
+    var sh = SHAPES[S.shape], W = sh.W, H = sh.H;
+    cv.width = W; cv.height = H;
+    var ctx = cv.getContext("2d"); ctx.clearRect(0, 0, W, H);
+    var path = sh.path(); ctx.save(); ctx.clip(path);
+    var img = S.cardImg;
+    if (img) {
+      var z = $("zm").value / 100, sc = Math.max(W / img.width, H / img.height) * z, iw = img.width * sc, ih = img.height * sc;
+      ctx.drawImage(img, (W - iw) * ($("px").value / 100), (H - ih) * ($("py").value / 100), iw, ih);
+      var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "rgba(10,5,18,.55)"); g.addColorStop(.38, "rgba(10,5,18,.08)"); g.addColorStop(.7, "rgba(10,5,18,.08)"); g.addColorStop(1, "rgba(10,5,18,.6)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    } else {
+      var g2 = ctx.createLinearGradient(0, 0, W, H); g2.addColorStop(0, "#ff8aa3"); g2.addColorStop(1, "#6b3fb8"); ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+    }
+    ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 16; ctx.fillStyle = "#fff"; ctx.textBaseline = "alphabetic";
+    var hd = sh.head; ctx.font = "800 " + hd.size + 'px "Bricolage Grotesque","Trebuchet MS",sans-serif';
+    var line = $("cl").value.trim() || "There's a question inside.";
+    wrapText(ctx, line, hd.x, hd.y, hd.w, hd.size * 1.1, 3, hd.align);
+    ctx.font = "700 " + sh.send.size + 'px "DM Sans",sans-serif';
+    wrapText(ctx, o.f ? "From " + o.f : "From someone who thought of you", sh.send.x, sh.send.y, hd.w, 50, 1, sh.send.align);
+    ctx.font = "500 " + sh.sub.size + 'px "DM Sans",sans-serif'; ctx.shadowBlur = 10;
+    ctx.textAlign = sh.send.align; ctx.fillText("Scan with your phone's camera", sh.sub.x, sh.sub.y);
+    ctx.shadowBlur = 0;
+    var ok = true, qr = null, n = 0;
+    try { qr = qrcode(0, url.length > 330 ? "L" : "M"); qr.addData(url); qr.make(); n = qr.getModuleCount(); } catch (e) { ok = false; }
+    var mm = 0;
+    if (ok) {
+      var box = sh.qr, plate = box.max * ($("qs").value / 100), cell = Math.floor(plate / (n + 8)), tot = cell * (n + 8);
+      var ox = box.anchor === "br" ? box.x - tot : box.x - tot / 2, oy = box.anchor === "br" ? box.y - tot : box.y - tot / 2;
+      var pp = new Path2D(); rr(pp, ox, oy, tot, tot, Math.round(tot * .06));
+      ctx.fillStyle = "#fff"; ctx.fill(pp); ctx.fillStyle = "#16111f";
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) ctx.fillRect(ox + (c + 4) * cell, oy + (r + 4) * cell, cell, cell);
+      mm = cell / 300 * 25.4;
+      $("pinfo").textContent = "Prints " + (W / 300).toFixed(1) + " × " + (H / 300).toFixed(1) + " in at 300 dots per inch. The code is " + (tot / 300).toFixed(2) + " in wide. Use matte card stock; gloss glares.";
+    }
+    if (sh.perf) { ctx.setLineDash([22, 18]); ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(sh.perf, 60); ctx.lineTo(sh.perf, H - 60); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.restore();
+    if (cut.checked) {
+      var e = document.createElement("canvas"); e.width = W; e.height = H; var ec = e.getContext("2d"); ec.fillStyle = "#000"; ec.fillRect(0, 0, W, H);
+      ec.globalCompositeOperation = "destination-in";
+      for (var q = 0; q < 16; q++) { ec.save(); ec.translate(Math.cos(q * Math.PI / 8) * 8, Math.sin(q * Math.PI / 8) * 8); ec.fill(path); ec.restore(); }
+      var rg = document.createElement("canvas"); rg.width = W; rg.height = H; var rc = rg.getContext("2d"); rc.fillStyle = "#ec5577"; rc.fill(path);
+      rc.globalCompositeOperation = "destination-out"; rc.drawImage(e, 0, 0); ctx.drawImage(rg, 0, 0);
+    }
+    var pct = Math.max(4, Math.min(100, Math.round(mm / .9 * 100)));
+    meter.firstChild.style.width = (ok ? pct : 100) + "%";
+    meter.className = "meter" + (!ok || mm < .35 ? " bad" : mm < .5 ? " tight" : "");
+    $("status").textContent = !ok ? "Too much for one code. Turn on the page file, or shorten the message and address."
+      : mm < .35 ? "Each dot prints only " + mm.toFixed(2) + " mm. Too small for most phones: make the code bigger, or use a page file for a simpler code."
+      : mm < .5 ? "Each dot prints " + mm.toFixed(2) + " mm. Tight: test it on two phones before you give it."
+      : "Each dot prints " + mm.toFixed(2) + " mm. The code should scan easily.";
+    renderInvite(pv, o, invOpts({ autoOpen: true }));
+  }
+  function fxObj() { return (S.fxSrc || S.audio) ? { src: S.fxSrc, kind: S.fxKind, vsound: S.fxSound, mode: $("xm").value, secs: Number($("xs").value), style: $("xst").value, audio: S.audio, vol: Number($("av").value) } : null; }
+  function invOpts(extra) { var o = { contained: true, bg: S.invSrc, fx: fxObj() }; if (extra) Object.keys(extra).forEach(function (k) { o[k] = extra[k]; }); return o; }
+  function later() { clearTimeout(timer); timer = setTimeout(draw, 160); }
+  ids.concat(["base", "zm", "px", "py", "qs", "cl", "cut", "fm", "fn", "xm", "xs", "xst", "av"]).forEach(function (k) { $(k).addEventListener("input", later); $(k).addEventListener("change", later); });
+  fni.addEventListener("input", function () { S.fnEdited = true; });
+  bi.addEventListener("change", function () { try { localStorage.setItem("si-base", bi.value.trim()); } catch (e) {} });
+
+  function pickInto(input, max, keep, apply) {
+    input.addEventListener("change", function () {
+      var f = input.files && input.files[0]; if (!f) return;
+      loadPic(f, max, keep, 6 * 1048576).then(apply, function (e) {
+        input.value = "";
+        var m = String(e && e.message || "");
+        $("status").textContent = m.indexOf("big:") === 0 ? "That file is " + m.slice(4) + " MB. Pick one under 6 MB so the invitation opens quickly on a phone." : "That file could not be read as a picture. Try a GIF, JPEG or PNG.";
+      });
+    });
+  }
+  function kb(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.round(n / 1024) + " KB"; }
+  pickInto(cpic, 2000, false, function (r) { S.cardImg = r.img; cim.src = r.src; cth.classList.remove("hide"); later(); });
+  crm.onclick = function () { S.cardImg = null; cpic.value = ""; cth.classList.add("hide"); later(); };
+  pickInto(ipic, 1600, true, function (r) { S.invSrc = r.src; iim.src = r.src; iinfo.textContent = kb(r.bytes) + (r.kept ? ", keeps moving" : ""); ith.classList.remove("hide"); later(); });
+  irm.onclick = function () { S.invSrc = ""; ipic.value = ""; ith.classList.add("hide"); later(); };
+  function showFxThumb(r, isVideo) {
+    S.fxSrc = r.src; S.fxKind = isVideo ? "video" : "image"; S.fxSound = !!(isVideo && r.hasAudio);
+    xim.classList.toggle("hide", isVideo); xvid.classList.toggle("hide", !isVideo);
+    if (isVideo) { xvid.src = r.url; try { xvid.play(); } catch (e) {} } else { xim.src = r.src; xvid.removeAttribute("src"); }
+    xinfo.textContent = (isVideo ? "Video, " + r.duration.toFixed(1) + " s, " + kb(r.bytes) + (r.hasAudio ? ". Has sound: used automatically." : ". No sound found. Upload a sound below if you want one.") : kb(r.bytes) + (r.kept ? ", keeps moving" : ""));
+    xth.classList.remove("hide"); xs.value = "custom";
+    var secs = $("xs"); if (isVideo) { secs.max = 30; secs.value = Math.min(30, Math.max(2, Math.ceil(r.duration))); } else { secs.max = 10; if (Number(secs.value) > 10) secs.value = 4; }
+    later();
+  }
+  xpic.addEventListener("change", function () {
+    var f = xpic.files && xpic.files[0]; if (!f) return;
+    var isVid = /^video\//.test(f.type) || /\.(mp4|m4v|webm)$/i.test(f.name);
+    var fail = function (e) {
+      xpic.value = ""; var m = String(e && e.message || "");
+      $("status").textContent = m.indexOf("big:") === 0 ? "That file is " + m.slice(4) + " MB. Keep pictures under 6 MB and videos under 8 MB so the invitation opens quickly on a phone." : isVid ? "That video could not be played here. Use an H.264 MP4. Videos from some iPhones (HEVC) may need converting first." : "That file could not be read as a picture. Try a GIF, JPEG or PNG.";
+    };
+    if (isVid) loadVideo(f, 8 * 1048576).then(function (r) { showFxThumb(r, true); }, fail);
+    else loadPic(f, 1600, true, 6 * 1048576).then(function (r) { showFxThumb(r, false); }, fail);
+  });
+  xrm.onclick = function () { S.fxSrc = ""; S.fxKind = "image"; S.fxSound = false; xpic.value = ""; xth.classList.add("hide"); xvid.removeAttribute("src"); $("xs").max = 10; if (Number($("xs").value) > 10) $("xs").value = 4; if (xs.value === "custom") xs.value = "fireworks"; later(); };
+  apic.addEventListener("change", function () {
+    var f = apic.files && apic.files[0]; if (!f) return;
+    if (f.size > 3 * 1048576) { apic.value = ""; $("status").textContent = "That sound is " + (f.size / 1048576).toFixed(1) + " MB. Pick one under 3 MB."; return; }
+    var fr = new FileReader();
+    fr.onload = function () {
+      var a = new Audio(); a.preload = "metadata";
+      a.onloadedmetadata = function () {
+        S.audio = fr.result; S.audioName = f.name; ainfo.textContent = f.name + ", " + (isFinite(a.duration) ? a.duration.toFixed(1) + " s, " : "") + kb(f.size) + (a.duration > 20 ? ". Long for an opening." : "");
+        ath.classList.remove("hide"); later();
+      };
+      a.onerror = function () { apic.value = ""; $("status").textContent = "That sound could not be read. Try an MP3 or WAV."; };
+      a.src = fr.result;
+    };
+    fr.readAsDataURL(f);
+  });
+  aplay.onclick = function () { try { if (window.__siA) window.__siA.pause(); var a = new Audio(S.audio); a.volume = Number($("av").value) / 100; window.__siA = a; a.play(); } catch (e) {} };
+  arm.onclick = function () { S.audio = ""; S.audioName = ""; apic.value = ""; ath.classList.add("hide"); try { if (window.__siA) window.__siA.pause(); } catch (e) {} later(); };
+  rp.onclick = function () { renderInvite(pv, read(), invOpts()); };
+  tl.onclick = function () { try { navigator.clipboard.writeText(ta.value).then(function () { tl.textContent = "Copied"; }, function () { ta.select(); tl.textContent = "Select and copy"; }); } catch (e) { ta.select(); tl.textContent = "Select and copy"; } };
+  ta.addEventListener("focus", function () { ta.select(); });
+  dl.onclick = function () { cv.toBlob(function (b) { if (!b) return; saveFile("invitation-card.png", b).then(function (r) { $("status").textContent = r === "declined" ? "Save cancelled." : "Card image sent to your downloads."; }); }, "image/png"); };
+  dpg.onclick = function () { var o = read(), blob = new Blob([buildInviteFile(o, S.invSrc, fxObj())], { type: "text/html" }); saveFile($("fn").value || "invitation.html", blob).then(function (r) { $("status").textContent = r === "declined" ? "Save cancelled." : "Page file sent to your downloads. Upload it to your folder under that exact name."; }); };
+  if (document.fonts && document.fonts.load) { Promise.all([document.fonts.load('800 80px "Bricolage Grotesque"'), document.fonts.load('700 40px "DM Sans"')]).then(later, function () {}); }
+  draw();
+}
+
+/* ===== start ===== */
+(function () {
+  var app = $("app"), h = location.hash.slice(1);
+  if (h.length > 8 && h.charAt(0) === "i") {
+    try { renderInvite(app, dec(h.slice(1)), {}); document.title = "An invitation"; return; }
+    catch (e) { var b = el("div", "inv"); b.appendChild(el("h2", "", "This link looks cut short")); b.appendChild(el("p", "note", "Ask the sender to send the link again, or scan the card again.")); app.appendChild(b); return; }
+  }
+  buildMaker(app);
+})();
+</script>
+</body>
+</html>

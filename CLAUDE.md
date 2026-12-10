@@ -1,0 +1,18 @@
+# Event invites: instructions for Claude
+
+This is the "Scan to invite" app (Bridge City R&D idea V-018), built for the owner's **personal use**. Read `README.md` and `docs/architecture.md` first.
+
+- **One file.** The app is `index.html` plus `vendor/qrcode.js`. Keep it a single vanilla HTML/JS file with no build step and no server.
+- **Keep the shared runtime shared.** `el, enc, dec, clean, whenText, stamp, playFx, renderInvite` are copied into every downloaded invitation by `Function.toString`. Do not make them depend on maker-only variables, and do not use outside helpers inside them.
+- **Rules for the invitation page** (from the owner): no passwords, no payments, no app installs; the sender's name comes first; only real details (no fake timers, counts or testimonials); nothing stored or sent to a server.
+- **Never publish a real person's invitation** or picture without the owner's say-so. Files in `invites/` are public if the repo is public.
+- **Do not change repo visibility or hosting settings** without the owner's OK in chat.
+- **Check before saying done:** run `tests/smoke.py`; for visual changes, screenshot the card and the invitation. Say what was not checked (real phone scan, print, sound).
+- **Document changes:** add a line to the Changelog below, and update `docs/how-it-was-built.md` (what was asked, what was decided) and `docs/features-and-limits.md` if what the app allows changes.
+- **Talking to the owner:** short answers, lead with the next action, number the steps, end with one next action, be candid. Files stay in full, plain sentences. Dates are Saskatchewan time (America/Regina).
+- **Commit messages:** a short plain sentence, for example `invite: add pirate ship card` or `docs: update hosting`.
+- **Part of Bridge City HQ** ([bridgecitysites/hq](https://github.com/bridgecitysites/hq)); the idea was researched in [bridgecitysites/R-D](https://github.com/bridgecitysites/R-D) as V-018.
+
+## Changelog
+
+- 2026-12-10: moved the prototype (versions 1 to 5) into this repo from the R&D repo and the Claude artifact; vendored the QR library; default address on GitHub Pages.
