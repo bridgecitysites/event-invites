@@ -18,6 +18,10 @@ All run 2026-12-10 in a headless Chrome with Playwright (🟢 our test). Scripts
 - `tests/smoke.py`: the locked file contains none of the private text in plain form; it opens with the right code; it does not open with no code or a wrong code; the card QR decodes to the right address plus code for all five shapes (rect, ship, heart, bone, ticket).
 - A locked file with a video and a picture inside (150 KB test) opens with the code, plays the video and shows the card, with no page errors.
 
+## Animation zoom (2026-12-10, 🟢 our test)
+
+- `tests/smoke.py` checks that zoom, position and the dark backdrop are applied. A rendered check showed the three looks: fills the screen, zoomed out to 55 percent, and whole picture. Not checked: a real GIF or video on a phone.
+
 ## Not checked
 
 - Scanning a printed card with a real phone.

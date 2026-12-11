@@ -10,6 +10,7 @@
 | Card shapes | Rectangle, pirate ship, heart, dog bone, ticket | PNG with a see-through background and an optional cut line |
 | QR size | Slider, with a dot-size meter | The code always sits on a white plate; warns under 0.5 mm per dot |
 | Opening animation | Fireworks, confetti, gold coins, stage curtains, none, or your own GIF, picture, MP4 or WebM | Own file 6 MB (picture) or 8 MB (video); about 15 seconds or less |
+| Animation zoom and position | Zoom 30 to 200 percent, move left or right, move up or down, and a Whole picture (no cropping) mode | Applies to your own animation only |
 | Entrance styles | Zoom out, drop, pop, slide, rise, spin, flip, fade | Own animation only |
 | Sound | Your own MP3, WAV, M4A or OGG, or a video's own sound | 3 MB, about 20 seconds; starts on the Open tap |
 | Replies | Yes, Another time, Let me think, by prefilled text or email to the sender | The reply goes through the recipient's own phone, not through any server |

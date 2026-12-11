@@ -105,6 +105,8 @@ textarea{min-height:96px;resize:vertical}
 .fxc{position:absolute;inset:0;z-index:8;pointer-events:none;display:grid;place-items:center;overflow:hidden}
 .fxc.fxf{position:fixed}
 .fxc img,.fxc video{width:100%;height:100%;object-fit:cover}
+.fxz{display:grid;place-items:center;width:100%;height:100%}
+.fxc.fit img,.fxc.fit video{object-fit:contain}
 .fxc.mid img,.fxc.mid video{width:auto;height:auto;max-width:86%;max-height:70%;object-fit:contain;filter:drop-shadow(0 10px 40px rgba(0,0,0,.5))}
 .curt{position:absolute;top:0;bottom:0;width:51%;z-index:7;pointer-events:none;background:repeating-linear-gradient(90deg,#6f0f2d 0 22px,#9c1a40 22px 44px,#6f0f2d 44px 66px);box-shadow:inset 0 -90px 120px rgba(0,0,0,.55);transition:transform 1.5s cubic-bezier(.7,0,.3,1)}
 .curt.f{position:fixed}
@@ -151,7 +153,7 @@ function playFx(host, kind, fixed, cust) {
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   if (kind === "custom") {
     if (!cust || !cust.src) return;
-    var wrap = el("div", "fxc" + (fixed ? " fxf" : "") + (cust.mode === "center" ? " mid" : "")), im;
+    var wrap = el("div", "fxc" + (fixed ? " fxf" : "") + (cust.mode === "center" ? " mid" : "") + (cust.mode === "fit" ? " fit" : "")), im;
     if (cust.kind === "video") {
       var bin = atob(cust.src.slice(cust.src.indexOf(",") + 1)), u8 = new Uint8Array(bin.length);
       for (var bi = 0; bi < bin.length; bi++) u8[bi] = bin.charCodeAt(bi);
@@ -161,7 +163,10 @@ function playFx(host, kind, fixed, cust) {
       setTimeout(function () { URL.revokeObjectURL(burl); }, Math.max(1, Math.min(30, Number(cust.secs) || 4)) * 1000 + 2000);
       var vp = im.play(); if (vp && vp.catch) vp.catch(function () { im.muted = true; try { im.play(); } catch (e) {} });
     } else { im = document.createElement("img"); im.src = cust.src; im.alt = ""; }
-    wrap.appendChild(im); host.appendChild(wrap);
+    var zm = Math.max(30, Math.min(250, Number(cust.zoom) || 100)), zx = Math.max(0, Math.min(100, cust.px == null ? 50 : Number(cust.px))), zy = Math.max(0, Math.min(100, cust.py == null ? 50 : Number(cust.py)));
+    var inner = el("div", "fxz"); inner.style.transform = "scale(" + (zm / 100) + ")"; im.style.objectPosition = zx + "% " + zy + "%";
+    if (cust.mode === "fit" || (cust.mode !== "center" && zm < 100)) wrap.style.background = "rgba(10,5,18,.94)";
+    inner.appendChild(im); wrap.appendChild(inner); host.appendChild(wrap);
     var secs = Math.max(1, Math.min(30, Number(cust.secs) || 4)), total = secs * 1000;
     var T = Math.min(900, total * .3), X = Math.min(800, total * .28);
     var STY = {
@@ -534,8 +539,11 @@ function buildMaker(root) {
   var xpic = el("input"); xpic.type = "file"; xpic.id = "xpic"; xpic.accept = "image/gif,image/webp,image/png,image/jpeg,video/mp4,video/webm,.mp4,.m4v"; sub2.appendChild(xpic);
   var xth = el("div", "thumb hide"); var xim = el("img"); xim.alt = "Opening animation"; xth.appendChild(xim); var xvid = document.createElement("video"); xvid.muted = true; xvid.loop = true; xvid.setAttribute("playsinline", ""); xvid.className = "hide"; xvid.style.cssText = "width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)"; xth.appendChild(xvid); var xinfo = el("span", "hint"); xth.appendChild(xinfo); var xrm = el("button", "btn", "Remove"); xrm.type = "button"; xth.appendChild(xrm); sub2.appendChild(xth);
   var xr = el("div", "row"); sub2.appendChild(xr);
-  (function () { var c = el("div"); lab(c, "xm", "How it shows"); var s2 = el("select"); s2.id = "xm"; [["full", "Fills the screen"], ["center", "Centered, over the page"]].forEach(function (o) { var op = el("option", "", o[1]); op.value = o[0]; s2.appendChild(op); }); c.appendChild(s2); xr.appendChild(c); })();
+  (function () { var c = el("div"); lab(c, "xm", "How it shows"); var s2 = el("select"); s2.id = "xm"; [["full", "Fills the screen"], ["fit", "Whole picture, nothing cropped"], ["center", "Centered, over the page"]].forEach(function (o) { var op = el("option", "", o[1]); op.value = o[0]; s2.appendChild(op); }); c.appendChild(s2); xr.appendChild(c); })();
   (function () { var c = el("div"); lab(c, "xs", "Seconds on screen"); var r = el("input"); r.type = "range"; r.id = "xs"; r.min = 2; r.max = 10; r.value = 4; c.appendChild(r); xr.appendChild(c); })();
+  var xr2 = el("div", "row"); sub2.appendChild(xr2);
+  [["xz", "Zoom of your animation", 30, 200, 100], ["xpx", "Move left or right", 0, 100, 50], ["xpy", "Move up or down", 0, 100, 50]].forEach(function (d) { var c = el("div"); lab(c, d[0], d[1]); var r = el("input"); r.type = "range"; r.id = d[0]; r.min = d[2]; r.max = d[3]; r.value = d[4]; c.appendChild(r); xr2.appendChild(c); });
+  sub2.appendChild(el("p", "hint", "Too zoomed in? Slide Zoom below 100 to show more of it, or choose Whole picture, nothing cropped. Move left or right and up or down choose which part shows when it fills the screen. Press Replay the opening to see it."));
   sub2.appendChild(el("p", "hint", "A GIF cannot say when it ends, so you pick how long it stays. The invitation card appears as your animation leaves. A GIF or picture over 6 MB, or a video over 8 MB, is refused to keep the page fast on phones. For video, use the usual H.264 MP4 (what phones and most editors make) and keep it under about 15 seconds. The length is set from the video for you."));
   (function () {
     var c = el("div"); lab(c, "xst", "How your upload arrives and leaves");
@@ -693,10 +701,10 @@ function buildMaker(root) {
       : "Each dot prints " + mm.toFixed(2) + " mm. The code should scan easily.";
     renderInvite(pv, o, invOpts({ autoOpen: true }));
   }
-  function fxObj() { return (S.fxSrc || S.audio) ? { src: S.fxSrc, kind: S.fxKind, vsound: S.fxSound, mode: $("xm").value, secs: Number($("xs").value), style: $("xst").value, audio: S.audio, vol: Number($("av").value) } : null; }
+  function fxObj() { return (S.fxSrc || S.audio) ? { src: S.fxSrc, kind: S.fxKind, vsound: S.fxSound, mode: $("xm").value, zoom: Number($("xz").value), px: Number($("xpx").value), py: Number($("xpy").value), secs: Number($("xs").value), style: $("xst").value, audio: S.audio, vol: Number($("av").value) } : null; }
   function invOpts(extra) { var o = { contained: true, bg: S.invSrc, fx: fxObj() }; if (extra) Object.keys(extra).forEach(function (k) { o[k] = extra[k]; }); return o; }
   function later() { clearTimeout(timer); timer = setTimeout(draw, 160); }
-  ids.concat(["base", "zm", "px", "py", "qs", "cl", "cut", "fm", "fn", "xm", "xs", "xst", "av"]).forEach(function (k) { $(k).addEventListener("input", later); $(k).addEventListener("change", later); });
+  ids.concat(["base", "zm", "px", "py", "qs", "cl", "cut", "fm", "fn", "xm", "xs", "xz", "xpx", "xpy", "xst", "av"]).forEach(function (k) { $(k).addEventListener("input", later); $(k).addEventListener("change", later); });
   fni.addEventListener("input", function () { S.fnEdited = true; });
   bi.addEventListener("change", function () { try { localStorage.setItem("si-base", bi.value.trim()); } catch (e) {} });
 
@@ -734,7 +742,7 @@ function buildMaker(root) {
     if (isVid) loadVideo(f, 8 * 1048576).then(function (r) { showFxThumb(r, true); }, fail);
     else loadPic(f, 1600, true, 6 * 1048576).then(function (r) { showFxThumb(r, false); }, fail);
   });
-  xrm.onclick = function () { S.fxSrc = ""; S.fxKind = "image"; S.fxSound = false; xpic.value = ""; xth.classList.add("hide"); xvid.removeAttribute("src"); $("xs").max = 10; if (Number($("xs").value) > 10) $("xs").value = 4; if (xs.value === "custom") xs.value = "fireworks"; later(); };
+  xrm.onclick = function () { $("xz").value = 100; $("xpx").value = 50; $("xpy").value = 50; S.fxSrc = ""; S.fxKind = "image"; S.fxSound = false; xpic.value = ""; xth.classList.add("hide"); xvid.removeAttribute("src"); $("xs").max = 10; if (Number($("xs").value) > 10) $("xs").value = 4; if (xs.value === "custom") xs.value = "fireworks"; later(); };
   apic.addEventListener("change", function () {
     var f = apic.files && apic.files[0]; if (!f) return;
     if (f.size > 3 * 1048576) { apic.value = ""; $("status").textContent = "That sound is " + (f.size / 1048576).toFixed(1) + " MB. Pick one under 3 MB."; return; }

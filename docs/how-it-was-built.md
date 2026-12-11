@@ -54,6 +54,10 @@ Pages needs a public repo, but the owner does not want his details, his family's
 - No code or the wrong code shows only "Please scan the card again."
 - The app itself holds no personal data: the maker runs in the browser and stores nothing. Photos and originals stay on the owner's computer.
 
+## 8. Zoom for the opening animation (18:10)
+
+The owner found that his own GIF or video sometimes showed too zoomed in, because the "fills the screen" mode crops the picture to cover the phone. Added, for an uploaded animation: a **Zoom** slider (30 to 200 percent), **Move left or right** and **Move up or down** sliders (which part shows when it fills the screen), and a new display mode **Whole picture, nothing cropped**. When the picture is smaller than the screen (zoom under 100 or whole picture), it sits on a dark backdrop. Zoom is applied to an inner box so it does not clash with the entrance and exit styles.
+
 ## Problems met and how they were fixed
 
 | Problem | Fix |

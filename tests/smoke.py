@@ -37,6 +37,11 @@ async def main():
         if n_open or "Dinner with me" in n_txt: fails.append("no code should not open")
         w_open, _, w_txt = await open_with("#kAAAAAAAAAAAAAAAAAAAAAA")
         if w_open or "Dinner with me" in w_txt: fails.append("wrong code should not open")
+        # zoom control on a custom opening animation
+        z = await pg.evaluate("""(function(){var d=document.createElement('div');document.body.appendChild(d);
+          playFx(d,'custom',true,{src:'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=',kind:'image',mode:'full',zoom:60,px:20,py:80,secs:4,style:'fade'});
+          var w=d.querySelector('.fxc'),i=w.querySelector('img');return {t:w.querySelector('.fxz').style.transform,pos:i.style.objectPosition,bg:w.style.background};})()""")
+        if z["t"] != "scale(0.6)" or z["pos"] != "20% 80%" or not z["bg"]: fails.append("zoom control: %s" % z)
         # QR decode for each shape
         try:
             import cv2, numpy as np
