@@ -22,6 +22,11 @@ All run 2026-12-10 in a headless Chrome with Playwright (🟢 our test). Scripts
 
 - `tests/smoke.py` checks that zoom, position and the dark backdrop are applied. A rendered check showed the three looks: fills the screen, zoomed out to 55 percent, and whole picture. Not checked: a real GIF or video on a phone.
 
+## Publish button (2026-12-10, 🟢 our test with a fake GitHub API)
+
+- `tests/publish_test.py` serves the app on localhost, fakes `api.github.com`, and checks: the token goes only in the bearer header; the commit message and file name hold no personal text; the committed file is locked and holds no token; the maker polls and says Ready; the live address opens with the card's code; 401 and 422 give clear messages.
+- Not checked: a real GitHub token against the real repository (the owner makes the token), and how long a real Pages build takes.
+
 ## Not checked
 
 - Scanning a printed card with a real phone.

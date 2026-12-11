@@ -589,6 +589,71 @@ function buildMaker(root) {
   var fnw = el("div", "hide"); fnw.id = "fnw"; lab(fnw, "fn", "Page file name"); var fni = el("input"); fni.id = "fn"; fnw.appendChild(fni);
   fnw.appendChild(el("p", "hint", "The name is random and holds no names. The file is locked: what is inside can only be read with the code printed in the card's QR, so it is safe to keep the file in a public folder."));
   var dbtn = el("div", "btns"); var dpg = el("button", "btn mint", "Download the invitation page file"); dpg.type = "button"; dbtn.appendChild(dpg); fnw.appendChild(dbtn);
+
+  /* ---- publish in one click: commits the locked file to the GitHub repo with the owner's own token ---- */
+  var pub = el("div"); pub.style.cssText = "margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.14)"; fnw.appendChild(pub);
+  pub.appendChild(el("h3", "", "Or publish in one click"));
+  pub.appendChild(el("p", "hint", "Paste a GitHub token made only for this repository (Contents: read and write, with an expiry date). It stays in this page and is sent only to GitHub. Nothing you type here goes into the file name or the commit message."));
+  var gt = input(pub, "gt", "GitHub token", "password"); gt.autocomplete = "off"; gt.placeholder = "github_pat_...";
+  var gRow = el("div", "row"); pub.appendChild(gRow);
+  var gr = input(gRow, "gr", "Repository", "text"), gf = input(gRow, "gf", "Folder", "text");
+  (function () {
+    var own = "bridgecitysites", rep = "event-invites";
+    try { var m = location.hostname.match(/^([^.]+)\.github\.io$/); if (m) { own = m[1]; var seg = location.pathname.split("/")[1]; if (seg) rep = seg; } } catch (e) {}
+    gr.value = own + "/" + rep; gf.value = "invites";
+  })();
+  var gkl = el("label", "chk"); var gk = el("input"); gk.type = "checkbox"; gk.id = "gk"; gkl.appendChild(gk); gkl.appendChild(document.createTextNode("Keep the token for this browser tab only")); pub.appendChild(gkl);
+  try { var st = sessionStorage.getItem("si-gt"); if (st) { gt.value = st; gk.checked = true; } } catch (e) {}
+  var pbtns = el("div", "btns"); var pbtn = el("button", "btn rose", "Publish the invitation"); pbtn.type = "button"; pbtns.appendChild(pbtn); pub.appendChild(pbtns);
+  var pst = el("p", "hint", ""); pst.id = "pst"; pub.appendChild(pst);
+  var plink = el("a", "", ""); plink.target = "_blank"; plink.rel = "noopener"; plink.className = "hide"; pub.appendChild(plink);
+  function b64Text(str) { var u = new TextEncoder().encode(str), bin = ""; for (var i = 0; i < u.length; i += 8192) bin += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(bin); }
+  function pstat(t) { pst.textContent = t; }
+  pbtn.onclick = async function () {
+    var tok = gt.value.trim(), repo = gr.value.trim().replace(/^\/+|\/+$/g, ""), dir = gf.value.trim().replace(/^\/+|\/+$/g, ""), fn = ($("fn").value || "").trim();
+    plink.className = "hide";
+    if (!tok) { pstat("Paste your GitHub token first."); return; }
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { pstat("Repository should look like owner/name."); return; }
+    if (dir && !/^[\w.\/-]+$/.test(dir)) { pstat("Folder can use letters, numbers, dots, dashes and slashes."); return; }
+    if (!/^[a-z0-9][a-z0-9-]*\.html$/.test(fn)) { pstat("The page file name can use only lowercase letters, numbers and dashes, and must end in .html."); return; }
+    pbtn.disabled = true; pstat("Locking the file...");
+    try {
+      var txt = await buildLockedFile(read(), S.invSrc, fxObj(), S.key);
+      pstat("Sending to GitHub...");
+      var path = (dir ? dir + "/" : "") + fn;
+      var r = await fetch("https://api.github.com/repos/" + repo + "/contents/" + path.split("/").map(encodeURIComponent).join("/"), {
+        method: "PUT",
+        headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" },
+        body: JSON.stringify({ message: "invite: add " + fn, content: b64Text(txt) })
+      });
+      if (!r.ok) {
+        pstat(r.status === 401 ? "GitHub did not accept the token. It may be wrong or expired."
+          : r.status === 403 ? "GitHub refused. The token needs Contents: read and write on this repository, or you are being rate limited. Try again in a minute."
+          : r.status === 404 ? "GitHub could not find that repository or folder for this token. Check the repository name and the token's repository access."
+          : r.status === 422 ? "A file with that name is already there. Change the page file name and try again."
+          : "GitHub answered with an error (" + r.status + ").");
+        pbtn.disabled = false; return;
+      }
+      try { if (gk.checked) sessionStorage.setItem("si-gt", tok); else sessionStorage.removeItem("si-gt"); } catch (e) {}
+      var pageUrl = folder(bi.value.trim() || "") + fn, same = false;
+      try { same = new URL(pageUrl).origin === location.origin; } catch (e) {}
+      plink.textContent = "Open the live invitation"; plink.href = pageUrl + "#k" + S.key;
+      if (!same) { pstat("Sent to GitHub. It goes live in a minute or two; the maker cannot check from here."); plink.className = ""; pbtn.disabled = false; return; }
+      var t0 = Date.now();
+      (function tick() {
+        var sec = Math.round((Date.now() - t0) / 1000);
+        fetch(pageUrl + "?_=" + Date.now(), { cache: "no-store" }).then(function (rr) {
+          if (rr.ok) { pstat("Ready. It is live (" + sec + " seconds). Scan the card now."); plink.className = ""; pbtn.disabled = false; return; }
+          again(sec);
+        }, function () { again(sec); });
+        function again(s) {
+          if (Date.now() - t0 > 600000) { pstat("Sent, but it is not live after 10 minutes. Check the repository's Actions tab, then try opening the link."); plink.className = ""; pbtn.disabled = false; return; }
+          pstat("Sent to GitHub. Waiting for it to go live... " + s + " seconds.");
+          setTimeout(tick, 5000);
+        }
+      })();
+    } catch (e) { pstat("Could not publish: " + (e && e.message ? e.message : "network problem") + "."); pbtn.disabled = false; }
+  };
   p4.appendChild(fnw);
 
   /* 5 card */

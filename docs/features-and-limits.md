@@ -13,6 +13,7 @@
 | Animation zoom and position | Zoom 30 to 200 percent, move left or right, move up or down, and a Whole picture (no cropping) mode | Applies to your own animation only |
 | Entrance styles | Zoom out, drop, pop, slide, rise, spin, flip, fade | Own animation only |
 | Sound | Your own MP3, WAV, M4A or OGG, or a video's own sound | 3 MB, about 20 seconds; starts on the Open tap |
+| Publish | One-click publish to the GitHub repo with your own token, then a live check | Token must be limited to this repo with Contents read and write; kept for the browser tab at most |
 | Replies | Yes, Another time, Let me think, by prefilled text or email to the sender | The reply goes through the recipient's own phone, not through any server |
 | After Yes | Address, Google Calendar link, `.ics` link, map link | |
 

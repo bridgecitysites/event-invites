@@ -58,6 +58,10 @@ Pages needs a public repo, but the owner does not want his details, his family's
 
 The owner found that his own GIF or video sometimes showed too zoomed in, because the "fills the screen" mode crops the picture to cover the phone. Added, for an uploaded animation: a **Zoom** slider (30 to 200 percent), **Move left or right** and **Move up or down** sliders (which part shows when it fills the screen), and a new display mode **Whole picture, nothing cropped**. When the picture is smaller than the screen (zoom under 100 or whole picture), it sits on a dark backdrop. Zoom is applied to an inner box so it does not clash with the entrance and exit styles.
 
+## 9. Publish in one click (18:14)
+
+The owner asked to skip uploading the file by hand (option 2 of [research-streamlining.md](research-streamlining.md)). Added a **Publish the invitation** button under the page-file download. It locks the file, sends it to GitHub's contents API as `invites/inv-xxxx.html` with the commit message `invite: add inv-xxxx.html` (no personal text), then checks the live address every 5 seconds and says **Ready** when it opens (up to 10 minutes). The owner's own fine-grained token (this repository only, Contents read and write, with an expiry) is typed into a password box; it is sent only to `api.github.com`, never written to a file or the commit, and can be kept for the current browser tab only (session storage), never in permanent storage. The repository and folder fields default from the page's own address. If the maker is opened from a different site (for example the Claude preview), it cannot check the live address and says so.
+
 ## Problems met and how they were fixed
 
 | Problem | Fix |
