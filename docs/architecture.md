@@ -19,7 +19,17 @@ These functions are used by the maker (for previews) and are copied into every d
 - The invitation sheet appears at `seconds * 1000 - 500` ms for a custom animation so the animation gives way to the card. Otherwise it appears 450 ms after the envelope burst.
 - `prefers-reduced-motion` skips animations.
 
-## Downloaded invitation file
+## Locked page file (current)
+
+`buildLockedFile(o, bg, fx, keyText)` encrypts `{d, bg, fx}` with AES-GCM (128-bit key, random 12-byte IV, Web Crypto) and writes a self-contained HTML file with only the scrambled box `{iv, ct}`, the shared runtime functions, CSS and a small boot script. The boot script reads the key from `location.hash` (`#k` plus the base64url key), decrypts, then calls `renderInvite`. No key or a wrong key shows a plain "scan the card again" message. The key is `S.key` (16 random bytes), made when the maker opens; the QR is `folder + file name + "#k" + key`. The file name is `inv-` plus 8 random letters. The page also sets `referrer: no-referrer`.
+
+Web Crypto needs a secure context (https or a local file), which GitHub Pages provides.
+
+## Older plain page file (no longer used)
+
+`buildInviteFile` is kept in the code for reference and for the link-only mode; the download button uses the locked file.
+
+## Downloaded invitation file (older description)
 
 `buildInviteFile(o, bg, fx)` returns one self-contained HTML file: the two inline CSS blocks (`<style id="s1">`, `<style id="s2">`), the shared functions, and a JSON blob `{d, bg, fx}` with `<` escaped. Pictures, animations, video and sound are inlined as data URIs. The file has `noindex,nofollow`. Its file name carries random letters so the address cannot be guessed.
 

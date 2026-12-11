@@ -17,12 +17,15 @@ GitHub Pages sites are public on the web. On the free plan, Pages needs a public
 1. In the maker, finish the card and download the **page file** (a name like `inv-xxxxxxxx.html`) and the **card PNG**.
 2. In this repo, open the `invites/` folder, choose Add file, then Upload files, drop the page file in, and commit to `main`.
 3. Wait a minute or two. Open `https://bridgecitysites.github.io/event-invites/invites/<file>.html` on your phone and check that it loads.
-4. Print the card. The QR already points to that address because the maker defaults its address field to this folder when opened on the Pages site.
+4. Print the card. The QR points to that address, plus the viewing code after a `#`, because the maker defaults its address field to this folder when opened on the Pages site.
 
 ## Privacy
 
-- Anyone with the exact address can open an invitation. File names are random and the folder has no index, and the pages carry `noindex`.
-- If the repository is public, the files in `invites/` are readable by anyone who finds the repo. Do not upload anything you would not want a stranger to see, and remove old invitations after the date (delete the file).
+- Page files are locked (encrypted). The file in `invites/` is scrambled text; only the code in the card's QR opens it, and that code is never uploaded or sent to GitHub.
+- File names are random and carry no names. Pages also carry `noindex`.
+- What the public can still see: that a file exists, its size and its upload time.
+- Keep photos, videos and sounds only on your computer. They are inside the locked file, not stored separately.
+- Remove old invitations after the date (delete the file).
 - Delete an invitation by deleting its file from `invites/`.
 
 ## If hosting is moved

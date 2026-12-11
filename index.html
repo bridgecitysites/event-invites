@@ -321,7 +321,7 @@ function renderInvite(root, data, opts) {
     env.classList.add("burst"); setTimeout(openSheet, hold);
   };
   env.appendChild(ob); box.appendChild(env);
-  box.appendChild(el("p", "note", "Nothing is saved. The whole invitation is inside this page."));
+  box.appendChild(el("p", "note", "Nothing is saved. The whole invitation is inside this page, locked to the card."));
 }
 
 /* ===== Maker ===== */
@@ -380,7 +380,19 @@ var SHAPES = {
 var ORDER = ["rect", "ship", "heart", "bone", "ticket"];
 var FX = [["fireworks", "Fireworks"], ["confetti", "Confetti cannons"], ["coins", "Gold coin shower"], ["curtains", "Stage curtains and confetti"], ["custom", "Your own upload (GIF or picture)"], ["none", "No animation"]];
 var SAMPLE = { f: "Sam", t: "Alex", h: "Dinner with me?", m: "I couldn't send just flowers. Say yes and I'll book the table.", d: "", p: "Your pick of the river-valley patios", a: "", c: "", k: "sms", x: "fireworks" };
-var S = { shape: "rect", cardImg: null, invSrc: "", fxSrc: "", fxKind: "image", fxSound: false, audio: "", audioName: "", rid: Math.random().toString(36).slice(2, 6), fnEdited: false, fileMode: false };
+/* ===== lock helpers (maker only): the page file is encrypted, the key rides in the card's QR after the # ===== */
+function b64u(u8) { var s = ""; for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function b64uBytes(t) { t = t.replace(/-/g, "+").replace(/_/g, "/"); while (t.length % 4) t += "="; var b = atob(t), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+function rnd(n) { var a = "abcdefghjkmnpqrstuvwxyz23456789", u = crypto.getRandomValues(new Uint8Array(n)), r = ""; for (var i = 0; i < n; i++) r += a[u[i] % a.length]; return r; }
+function strBytes(str) { return new TextEncoder().encode(str); }
+async function lockData(obj, keyText) {
+  var key = await crypto.subtle.importKey("raw", b64uBytes(keyText), "AES-GCM", false, ["encrypt"]);
+  var iv = crypto.getRandomValues(new Uint8Array(12));
+  var ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, strBytes(JSON.stringify(obj))));
+  var bin = ""; for (var i = 0; i < ct.length; i += 8192) bin += String.fromCharCode.apply(null, ct.subarray(i, i + 8192));
+  return { iv: b64u(iv), ct: btoa(bin) };
+}
+var S = { shape: "rect", cardImg: null, invSrc: "", fxSrc: "", fxKind: "image", fxSound: false, audio: "", audioName: "", rid: rnd(8), key: b64u(crypto.getRandomValues(new Uint8Array(16))), fnEdited: false, fileMode: false };
 
 function nextFriday7() { var t = new Date(); t.setDate(t.getDate() + ((5 - t.getDay() + 7) % 7 || 7)); var p = function (n) { return String(n).padStart(2, "0"); }; return t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate()) + "T19:00"; }
 
@@ -455,6 +467,23 @@ function buildInviteFile(o, bg, fx) {
     '\nrenderInvite(document.getElementById("app"),__I.d,{bg:__I.bg,fx:__I.fx});<\/script></body></html>';
 }
 
+/* Locked page file: everything personal (names, message, place, pictures, sound) is encrypted. The file holds only scrambled text plus the viewing code. */
+async function buildLockedFile(o, bg, fx, keyText) {
+  var box = await lockData({ d: clean(o), bg: bg || "", fx: fx || null }, keyText);
+  var css = $("s1").textContent + $("s2").textContent;
+  var fns = [el, enc, dec, clean, whenText, stamp, playFx, renderInvite].map(String).join("\n");
+  var boot = 'function b64uBytes(t){t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";var b=atob(t),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}\n' +
+    'var app=document.getElementById("app");\n' +
+    'function sorry(m){app.innerHTML="";var p=document.createElement("p");p.style.cssText="font:16px/1.5 sans-serif;color:#eee;text-align:center;padding:60px 24px";p.textContent=m;app.appendChild(p)}\n' +
+    '(async function(){var h=location.hash;if(h.charAt(1)!=="k"){sorry("This invitation opens from the code on its card. Please scan the card again.");return}\n' +
+    'try{var key=await crypto.subtle.importKey("raw",b64uBytes(h.slice(2)),"AES-GCM",false,["decrypt"]);\n' +
+    'var ct=Uint8Array.from(atob(__L.ct),function(c){return c.charCodeAt(0)});\n' +
+    'var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64uBytes(__L.iv)},key,ct);var I=JSON.parse(new TextDecoder().decode(pt));\n' +
+    'renderInvite(app,I.d,{bg:I.bg,fx:I.fx})}catch(e){sorry("This invitation could not be opened. Please scan the card again.")}})();';
+  return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>An invitation for you</title>' +
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap"><style>' + css + '</style></head><body><div id="app"></div><script>"use strict";\nvar __L=' + JSON.stringify(box) + ';\n' + fns + '\n' + boot + '<\/script></body></html>';
+}
+
 function buildMaker(root) {
   SAMPLE.d = nextFriday7();
   var w = el("div", "wrap"), top = el("div", "top");
@@ -478,7 +507,7 @@ function buildMaker(root) {
   p1.appendChild(el("p", "hint", "Keep it short if the code carries the message. A page file has no such limit."));
   var r2 = el("div", "row"); p1.appendChild(r2);
   input(r2, "d", "Date and time", "datetime-local"); input(r2, "p", "Place name");
-  input(p1, "a", "Street address (shown after they say Yes)", "text", "For a first date, pick a public place. The address is inside the page, so only give the card to the person you invite.");
+  input(p1, "a", "Street address (shown after they say Yes)", "text", "For a first date, pick a public place. The page file is locked, and only the code on the card opens it, so only give the card to the person you invite.");
   var r3 = el("div", "row"); p1.appendChild(r3);
   (function () { var c = el("div"); lab(c, "k", "Replies go by"); var s = el("select"); s.id = "k"; [["sms", "Text message"], ["mail", "Email"]].forEach(function (o) { var op = el("option", "", o[1]); op.value = o[0]; s.appendChild(op); }); c.appendChild(s); r3.appendChild(c); })();
   input(r3, "c", "Your number or email", "text", "Stored only inside the page you hand out.");
@@ -550,7 +579,7 @@ function buildMaker(root) {
   try { if (/^https:\/\/[^\/]*\.github\.io\//.test(location.href)) bi.value = folder(location.href) + "invites/"; } catch (e) {}
   p4.appendChild(el("p", "hint", "Where you will put the file (or this maker, without a page file). Until you fill it in, the code uses a placeholder address."));
   var fnw = el("div", "hide"); fnw.id = "fnw"; lab(fnw, "fn", "Page file name"); var fni = el("input"); fni.id = "fn"; fnw.appendChild(fni);
-  fnw.appendChild(el("p", "hint", "The random letters keep strangers from guessing the address."));
+  fnw.appendChild(el("p", "hint", "The name is random and holds no names. The file is locked: what is inside can only be read with the code printed in the card's QR, so it is safe to keep the file in a public folder."));
   var dbtn = el("div", "btns"); var dpg = el("button", "btn mint", "Download the invitation page file"); dpg.type = "button"; dbtn.appendChild(dpg); fnw.appendChild(dbtn);
   p4.appendChild(fnw);
 
@@ -588,9 +617,7 @@ function buildMaker(root) {
   var ids = ["f", "t", "h", "m", "d", "p", "a", "k", "c", "x"], timer = null;
   function read() { var o = {}; ids.forEach(function (k) { o[k] = $(k).value; }); return clean(o); }
   function autoFn(o) {
-    var s = (o.t || "invitation").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "invitation";
-    var dd = (o.d || "").slice(5, 10).replace("-", "");
-    return s + (dd ? "-" + dd : "") + "-" + S.rid + ".html";
+    return "inv-" + S.rid + ".html";
   }
   function wrapText(ctx, text, x, y, maxW, lh, maxLines, align) {
     ctx.textAlign = align || "left";
@@ -604,7 +631,7 @@ function buildMaker(root) {
   }
   function currentUrl(o) {
     var b = bi.value.trim();
-    if (S.fileMode) return folder(b || "https://example.com/invite/") + $("fn").value;
+    if (S.fileMode) return folder(b || "https://example.com/invite/") + $("fn").value + "#k" + S.key;
     return (b || location.href.split("#")[0]).split("#")[0] + "#i" + enc(o);
   }
   function draw() {
@@ -729,7 +756,7 @@ function buildMaker(root) {
   tl.onclick = function () { try { navigator.clipboard.writeText(ta.value).then(function () { tl.textContent = "Copied"; }, function () { ta.select(); tl.textContent = "Select and copy"; }); } catch (e) { ta.select(); tl.textContent = "Select and copy"; } };
   ta.addEventListener("focus", function () { ta.select(); });
   dl.onclick = function () { cv.toBlob(function (b) { if (!b) return; saveFile("invitation-card.png", b).then(function (r) { $("status").textContent = r === "declined" ? "Save cancelled." : "Card image sent to your downloads."; }); }, "image/png"); };
-  dpg.onclick = function () { var o = read(), blob = new Blob([buildInviteFile(o, S.invSrc, fxObj())], { type: "text/html" }); saveFile($("fn").value || "invitation.html", blob).then(function (r) { $("status").textContent = r === "declined" ? "Save cancelled." : "Page file sent to your downloads. Upload it to your folder under that exact name."; }); };
+  dpg.onclick = function () { var o = read(); buildLockedFile(o, S.invSrc, fxObj(), S.key).then(function (txt) { var blob = new Blob([txt], { type: "text/html" }); return saveFile($("fn").value || "invitation.html", blob); }).then(function (r) { $("status").textContent = r === "declined" ? "Save cancelled." : "Locked page file sent to your downloads. Upload it to the invites folder under that exact name."; }, function () { $("status").textContent = "Could not lock the file. Open this page over https and try again."; }); };
   if (document.fonts && document.fonts.load) { Promise.all([document.fonts.load('800 80px "Bricolage Grotesque"'), document.fonts.load('700 40px "DM Sans"')]).then(later, function () {}); }
   draw();
 }

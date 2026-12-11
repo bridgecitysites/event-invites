@@ -5,6 +5,7 @@ This is the "Scan to invite" app (Bridge City R&D idea V-018), built for the own
 - **One file.** The app is `index.html` plus `vendor/qrcode.js`. Keep it a single vanilla HTML/JS file with no build step and no server.
 - **Keep the shared runtime shared.** `el, enc, dec, clean, whenText, stamp, playFx, renderInvite` are copied into every downloaded invitation by `Function.toString`. Do not make them depend on maker-only variables, and do not use outside helpers inside them.
 - **Rules for the invitation page** (from the owner): no passwords, no payments, no app installs; the sender's name comes first; only real details (no fake timers, counts or testimonials); nothing stored or sent to a server.
+- **Page files must stay locked.** The repo is public. Never put names, messages, places, phone numbers, emails, photos, videos or sounds in any committed file in plain form, and never commit the viewing code (the `#k...` part of the card address). Only locked files go in `invites/`.
 - **Never publish a real person's invitation** or picture without the owner's say-so. Files in `invites/` are public if the repo is public.
 - **Do not change repo visibility or hosting settings** without the owner's OK in chat.
 - **Check before saying done:** run `tests/smoke.py`; for visual changes, screenshot the card and the invitation. Say what was not checked (real phone scan, print, sound).
@@ -17,3 +18,4 @@ This is the "Scan to invite" app (Bridge City R&D idea V-018), built for the own
 
 - 2026-12-10: moved the prototype (versions 1 to 5) into this repo from the R&D repo and the Claude artifact; vendored the QR library; default address on GitHub Pages.
 - 2026-12-10: repository made public and GitHub Pages switched on (main, root). Live at https://bridgecitysites.github.io/event-invites/
+- 2026-12-10: page files are now locked (AES-GCM, key in the card QR after #); file names are random and no longer contain the recipient's name.

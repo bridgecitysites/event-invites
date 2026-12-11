@@ -3,12 +3,13 @@
 A card with a QR code goes in a gift basket or bouquet. The person scans it and opens a private invitation page with the details, an opening animation, and a reply back to the sender. Built 2026-12-10 for the owner's **personal use** (siblings, family, friends), not for sale.
 
 - **Live page (the maker):** https://bridgecitysites.github.io/event-invites/ (live since 2026-12-10; see [docs/hosting.md](docs/hosting.md))
+- **Private by design:** invitation files are locked. The public repo holds only scrambled text; the code that opens it is in the printed card's QR and nowhere else. See [docs/features-and-limits.md](docs/features-and-limits.md).
 - **No server, no database, no accounts.** One HTML file plus one vendored library. Nothing is stored anywhere except the invitation files you choose to upload.
 
 ## How it works in one minute
 
 1. Open the maker (`index.html`). Write the message, date, place and the sender's name. Add a card picture, an invitation picture, an opening animation (GIF, picture, MP4), your own sound, and pick a card shape.
-2. Download the **card PNG** (print it, cut along the line) and the **invitation page file** (a small `.html` file with a random name).
+2. Download the **card PNG** (print it, cut along the line) and the **locked invitation page file** (a small `.html` file with a random name).
 3. Put the page file in the `invites/` folder of this repo (GitHub: Add file, Upload files). GitHub Pages then serves it at `.../invites/<file>.html`. The QR on the card already points to that address.
 4. The person scans the card, taps Open, watches the animation, reads the invitation and answers Yes, Another time or Let me think. The answer opens a prefilled text or email to the sender.
 

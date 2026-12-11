@@ -13,6 +13,11 @@ All run 2026-12-10 in a headless Chrome with Playwright (🟢 our test). Scripts
 - MP4 with sound is detected as having sound and plays unmuted. MP4 without sound is detected as silent. A separate sound replaces the video's sound and mutes the video. The seconds slider is filled from the video length.
 - The picture fades into the white message card (checked on a screenshot).
 
+## Locked page file (2026-12-10, 🟢 our test)
+
+- `tests/smoke.py`: the locked file contains none of the private text in plain form; it opens with the right code; it does not open with no code or a wrong code; the card QR decodes to the right address plus code for all five shapes (rect, ship, heart, bone, ticket).
+- A locked file with a video and a picture inside (150 KB test) opens with the code, plays the video and shows the card, with no page errors.
+
 ## Not checked
 
 - Scanning a printed card with a real phone.

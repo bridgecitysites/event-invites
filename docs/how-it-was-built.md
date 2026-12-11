@@ -44,6 +44,16 @@ The owner asked for:
 
 The owner asked for everything about the creation to be saved here, so it can be rebuilt from the repo, and for hosting through GitHub. This repo holds the source, the docs, the tests, and the hosted invitation files.
 
+## 7. Privacy: nothing personal in the public repo (18:00)
+
+Pages needs a public repo, but the owner does not want his details, his family's details or his phone number public. Decision: **lock the invitation page file.**
+
+- The page file is encrypted in the browser (AES-GCM) before it is downloaded. Names, message, date, place, address, reply number, pictures, video and sound are all inside the lock. The public file is scrambled text.
+- The key is made fresh for each card and printed in the card's QR code after a `#`. The part of a web address after `#` is never sent to GitHub or any server, so GitHub, search engines and strangers cannot read the invitation. Only a person holding the card can.
+- The file name is now random (`inv-xxxxxxxx.html`). It used to contain the recipient's first name, which would have shown in a public file list.
+- No code or the wrong code shows only "Please scan the card again."
+- The app itself holds no personal data: the maker runs in the browser and stores nothing. Photos and originals stay on the owner's computer.
+
 ## Problems met and how they were fixed
 
 | Problem | Fix |

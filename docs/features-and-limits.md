@@ -23,10 +23,17 @@
 - **No storing of replies or personal data.** There is no server. Replies exist only in the sender's own messages.
 - **No selling.** This is a personal-use tool. Selling it would need the trust, privacy and legal work noted in [research-v018.md](research-v018.md).
 
+## Privacy: what is public and what is not
+
+- **Public in the repo:** the app, the docs, and the locked invitation files in `invites/`. A locked file is scrambled text. It holds no names, message, place, address, phone number or pictures that anyone can read.
+- **Not in any repo:** your photos, videos, sounds, the printed card PNG, and the viewing code. The code lives only in the card's QR (after the `#`) and in the maker while it is open.
+- **Still visible to the public:** that a file exists, its random name, its size and when it was uploaded (GitHub shows commit times). Nothing about who or what it is for.
+- **Anyone who has the card can open the invitation.** If the card is photographed or passed on, so is access. Give it only to the person invited. Delete the file from `invites/` after the date.
+- If the viewing code is lost (the card is gone), the file cannot be opened by anyone, including you. Make a new card.
+
 ## Known limits
 
-- The address is hidden until Yes only on screen. It is still inside the page file, so anyone who opens the file source can read it.
-- Pictures, text and sound sit in a file on the public web. The random file name protects it only while nobody shares the link. Give the card only to the person invited.
+- The reply number or email you type is shown to whoever opens the invitation. That is the point of the reply buttons.
 - A shaped card still has to be cut by hand.
 - iPhone videos can be HEVC, which some browsers cannot play. Convert to H.264 if a video will not play.
 - Not yet checked on a real phone: scanning a printed card, sound, text and email buttons, large videos.
