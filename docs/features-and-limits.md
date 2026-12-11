@@ -39,3 +39,10 @@
 - A shaped card still has to be cut by hand.
 - iPhone videos can be HEVC, which some browsers cannot play. Convert to H.264 if a video will not play.
 - Not yet checked on a real phone: scanning a printed card, sound, text and email buttons, large videos.
+
+## Start point for your own opening animation
+
+- A video can start anywhere up to 0.2 s before its end. A GIF can too, in a browser that has ImageDecoder (recent Chrome, Edge, Safari); in others the GIF starts at its beginning and the slider is hidden.
+- A GIF that has only one frame has no start point.
+- The start point is saved inside the locked file with the other animation settings.
+

@@ -23,6 +23,16 @@ a{color:var(--rose2)}button,input,textarea,select{font:inherit;color:inherit}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
 @media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 .col{display:grid;gap:24px;min-width:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;z-index:6;background:var(--ink);padding:8px 0;margin:-8px 0 0}
+.tab{min-height:40px;padding:8px 14px;font-size:15px}
+.tab[aria-selected=true]{background:var(--rose);border-color:var(--rose);color:#190a10;font-weight:700}
+.pane{display:grid;gap:24px;min-width:0;align-content:start}
+.pvcol{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;align-content:start;gap:12px}
+.vtoggle{display:flex;gap:6px}
+.vt{flex:1;min-height:40px;padding:8px 12px}
+.vt[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:#190a10;font-weight:700}
+.fab,.back{display:none!important}.pvcol #card{max-height:56vh;width:auto;max-width:100%;margin:0 auto;display:block}
+@media (max-width:860px){.pvcol{position:static;max-height:none;overflow:visible}.fab{display:inline-flex!important;position:fixed;right:14px;bottom:14px;z-index:30;box-shadow:0 6px 24px rgba(0,0,0,.5)}.back{display:inline-flex!important}.pvcol #card{max-height:none}}
 .panel{background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}
 .panel h2{font-size:22px;margin-bottom:12px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -104,10 +114,10 @@ textarea{min-height:96px;resize:vertical}
 .fxf{position:fixed}
 .fxc{position:absolute;inset:0;z-index:8;pointer-events:none;display:grid;place-items:center;overflow:hidden}
 .fxc.fxf{position:fixed}
-.fxc img,.fxc video{width:100%;height:100%;object-fit:cover}
+.fxc img,.fxc video,.fxc canvas{width:100%;height:100%;object-fit:cover}
 .fxz{display:grid;place-items:center;width:100%;height:100%}
-.fxc.fit img,.fxc.fit video{object-fit:contain}
-.fxc.mid img,.fxc.mid video{width:auto;height:auto;max-width:86%;max-height:70%;object-fit:contain;filter:drop-shadow(0 10px 40px rgba(0,0,0,.5))}
+.fxc.fit img,.fxc.fit video,.fxc.fit canvas{object-fit:contain}
+.fxc.mid img,.fxc.mid video,.fxc.mid canvas{width:auto;height:auto;max-width:86%;max-height:70%;object-fit:contain;filter:drop-shadow(0 10px 40px rgba(0,0,0,.5))}
 .curt{position:absolute;top:0;bottom:0;width:51%;z-index:7;pointer-events:none;background:repeating-linear-gradient(90deg,#6f0f2d 0 22px,#9c1a40 22px 44px,#6f0f2d 44px 66px);box-shadow:inset 0 -90px 120px rgba(0,0,0,.55);transition:transform 1.5s cubic-bezier(.7,0,.3,1)}
 .curt.f{position:fixed}
 .curt.l{left:0}.curt.r{right:0}
@@ -161,7 +171,31 @@ function playFx(host, kind, fixed, cust) {
       im = document.createElement("video"); im.playsInline = true; im.setAttribute("playsinline", ""); im.loop = false;
       im.muted = !(cust.vsound && !cust.audio); im.src = burl;
       setTimeout(function () { URL.revokeObjectURL(burl); }, Math.max(1, Math.min(30, Number(cust.secs) || 4)) * 1000 + 2000);
+      var st0 = Math.max(0, Number(cust.start) || 0);
+      if (st0 > 0) im.addEventListener("loadedmetadata", function () { try { im.currentTime = Math.min(st0, Math.max(0, (im.duration || st0) - 0.2)); } catch (e) {} });
       var vp = im.play(); if (vp && vp.catch) vp.catch(function () { im.muted = true; try { im.play(); } catch (e) {} });
+    } else if (Number(cust.start) > 0 && /^data:image\/gif/.test(cust.src) && typeof ImageDecoder !== "undefined") {
+      im = document.createElement("canvas"); im.width = 2; im.height = 2;
+      (function (cv, src, startMs) {
+        var gb = atob(src.slice(src.indexOf(",") + 1)), gu = new Uint8Array(gb.length); for (var gq = 0; gq < gb.length; gq++) gu[gq] = gb.charCodeAt(gq);
+        var dec = new ImageDecoder({ data: gu, type: "image/gif" }), g2 = cv.getContext("2d"), idx = 0, n = 0, startIdx = 0;
+        (async function () {
+          try {
+            await dec.tracks.ready; n = dec.tracks.selectedTrack.frameCount; if (n < 1) return;
+            var acc = 0, fr = null;
+            for (idx = 0; idx < n; idx++) { var rr = await dec.decode({ frameIndex: idx }), dd = (rr.image.duration || 100000) / 1000; if (acc + dd > startMs || idx === n - 1) { fr = rr.image; break; } acc += dd; rr.image.close(); }
+            startIdx = idx;
+            while (cv.isConnected) {
+              if (cv.width !== fr.displayWidth) { cv.width = fr.displayWidth; cv.height = fr.displayHeight; }
+              g2.drawImage(fr, 0, 0); var wait = Math.max(20, (fr.duration || 100000) / 1000); fr.close();
+              await new Promise(function (ok) { setTimeout(ok, wait); });
+              idx++; if (idx >= n) idx = startIdx;
+              fr = (await dec.decode({ frameIndex: idx })).image;
+            }
+            try { fr.close(); dec.close(); } catch (e) {}
+          } catch (e) {}
+        })();
+      })(im, cust.src, Number(cust.start) * 1000);
     } else { im = document.createElement("img"); im.src = cust.src; im.alt = ""; }
     var zm = Math.max(30, Math.min(250, Number(cust.zoom) || 100)), zx = Math.max(0, Math.min(100, cust.px == null ? 50 : Number(cust.px))), zy = Math.max(0, Math.min(100, cust.py == null ? 50 : Number(cust.py)));
     var inner = el("div", "fxz"); inner.style.transform = "scale(" + (zm / 100) + ")"; im.style.objectPosition = zx + "% " + zy + "%";
@@ -397,7 +431,7 @@ async function lockData(obj, keyText) {
   var bin = ""; for (var i = 0; i < ct.length; i += 8192) bin += String.fromCharCode.apply(null, ct.subarray(i, i + 8192));
   return { iv: b64u(iv), ct: btoa(bin) };
 }
-var S = { shape: "rect", cardImg: null, invSrc: "", fxSrc: "", fxKind: "image", fxSound: false, audio: "", audioName: "", rid: rnd(8), key: b64u(crypto.getRandomValues(new Uint8Array(16))), fnEdited: false, fileMode: false };
+var S = { shape: "rect", cardImg: null, invSrc: "", fxSrc: "", fxKind: "image", fxSound: false, audio: "", audioName: "", rid: rnd(8), key: b64u(crypto.getRandomValues(new Uint8Array(16))), fnEdited: false, fileMode: false, fxDur: 0, secsEdited: false };
 
 function nextFriday7() { var t = new Date(); t.setDate(t.getDate() + ((5 - t.getDay() + 7) % 7 || 7)); var p = function (n) { return String(n).padStart(2, "0"); }; return t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate()) + "T19:00"; }
 
@@ -481,7 +515,7 @@ async function buildLockedFile(o, bg, fx, keyText) {
     'var app=document.getElementById("app");\n' +
     'function sorry(m){app.innerHTML="";var p=document.createElement("p");p.style.cssText="font:16px/1.5 sans-serif;color:#eee;text-align:center;padding:60px 24px";p.textContent=m;app.appendChild(p)}\n' +
     '(async function(){var h=location.hash;if(h.charAt(1)!=="k"){sorry("This invitation opens from the code on its card. Please scan the card again.");return}\n' +
-    'try{var key=await crypto.subtle.importKey("raw",b64uBytes(h.slice(2)),"AES-GCM",false,["decrypt"]);\n' +
+    'try{var key=await crypto.subtle.importKey("raw",b64uBytes(decodeURIComponent(h.slice(2)).replace(/\\s+/g,"")),"AES-GCM",false,["decrypt"]);\n' +
     'var ct=Uint8Array.from(atob(__L.ct),function(c){return c.charCodeAt(0)});\n' +
     'var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64uBytes(__L.iv)},key,ct);var I=JSON.parse(new TextDecoder().decode(pt));\n' +
     'renderInvite(app,I.d,{bg:I.bg,fx:I.fx})}catch(e){sorry("This invitation could not be opened. Please scan the card again.")}})();';
@@ -496,10 +530,16 @@ function buildMaker(root) {
   top.appendChild(el("p", "", "Tuck a printed card into a gift. They scan it and open a private, animated invitation with your picture, your message and a one-tap reply."));
   w.appendChild(top);
   var grid = el("div", "grid"); w.appendChild(grid);
-  var L = el("div", "col"), R = el("div", "col"); grid.appendChild(L); grid.appendChild(R);
+  var L = el("div", "col"), R = el("div", "col pvcol"); R.id = "pvcol"; grid.appendChild(L); grid.appendChild(R);
+  var tabBar = el("div", "tabs"); tabBar.id = "tabbar"; tabBar.setAttribute("role", "tablist"); L.appendChild(tabBar);
+  var PANES = {}, TABS = {}, VIEWS = {};
+  [["write", "1 Write"], ["pics", "2 Pictures"], ["open", "3 Opening"], ["card", "4 Card"], ["pub", "5 Publish"]].forEach(function (t) {
+    var b = el("button", "btn tab", t[1]); b.type = "button"; b.setAttribute("role", "tab"); tabBar.appendChild(b); TABS[t[0]] = b;
+    var pn = el("div", "pane"); L.appendChild(pn); PANES[t[0]] = pn; b.onclick = function () { showTab(t[0]); };
+  });
 
   /* 1 words */
-  var p1 = el("div", "panel"); L.appendChild(p1);
+  var p1 = el("div", "panel"); PANES.write.appendChild(p1);
   p1.appendChild(el("h2", "", "1. Write the invitation"));
   p1.appendChild(el("p", "hint", "Filled with an example. Replace every field."));
   function lab(parent, id, text) { var l = el("label", "", text); l.htmlFor = id; parent.appendChild(l); }
@@ -518,8 +558,8 @@ function buildMaker(root) {
   input(r3, "c", "Your number or email", "text", "Stored only inside the page you hand out.");
 
   /* 2 pictures */
-  var p2 = el("div", "panel"); L.appendChild(p2);
-  p2.appendChild(el("h2", "", "2. Pictures and opening"));
+  var p2 = el("div", "panel"); PANES.pics.appendChild(p2);
+  p2.appendChild(el("h2", "", "2. Pictures"));
   lab(p2, "cpic", "Picture for the card");
   var cpic = el("input"); cpic.type = "file"; cpic.id = "cpic"; cpic.accept = "image/*"; p2.appendChild(cpic);
   var cth = el("div", "thumb hide"); var cim = el("img"); cim.alt = "Card picture"; cth.appendChild(cim); var crm = el("button", "btn", "Remove"); crm.type = "button"; cth.appendChild(crm); p2.appendChild(cth);
@@ -531,13 +571,18 @@ function buildMaker(root) {
   var ipic = el("input"); ipic.type = "file"; ipic.id = "ipic"; ipic.accept = "image/*"; sub.appendChild(ipic);
   var ith = el("div", "thumb hide"); var iim = el("img"); iim.alt = "Invitation picture"; ith.appendChild(iim); var iinfo = el("span", "hint"); ith.appendChild(iinfo); var irm = el("button", "btn", "Remove"); irm.type = "button"; ith.appendChild(irm); sub.appendChild(ith);
   sub.appendChild(el("p", "hint", "Becomes the background of the page they open, and melts into the white card that holds your message. It can be a GIF, which keeps moving on the page. It can differ from the card picture. A picture makes the invitation its own page file (see step 4)."));
-  var sub2 = el("div", "sub"); p2.appendChild(sub2);
+  var pO = el("div", "panel"); PANES.open.appendChild(pO); pO.appendChild(el("h2", "", "3. Opening animation and sound"));
+  var sub2 = el("div", "sub"); sub2.style.cssText = "border-top:0;margin-top:0;padding-top:0"; pO.appendChild(sub2);
   lab(sub2, "x", "Opening animation");
   var xs = el("select"); xs.id = "x"; FX.forEach(function (o) { var op = el("option", "", o[1]); op.value = o[0]; xs.appendChild(op); }); sub2.appendChild(xs);
-  sub2.appendChild(el("p", "hint", "Plays when they tap Open the card. Try each one in the preview at the bottom."));
+  sub2.appendChild(el("p", "hint", "Plays when they tap Open the card. Press Replay the opening in the preview beside this to watch it."));
   lab(sub2, "xpic", "Or upload your own opening animation (GIF, picture or MP4 video)");
   var xpic = el("input"); xpic.type = "file"; xpic.id = "xpic"; xpic.accept = "image/gif,image/webp,image/png,image/jpeg,video/mp4,video/webm,.mp4,.m4v"; sub2.appendChild(xpic);
   var xth = el("div", "thumb hide"); var xim = el("img"); xim.alt = "Opening animation"; xth.appendChild(xim); var xvid = document.createElement("video"); xvid.muted = true; xvid.loop = true; xvid.setAttribute("playsinline", ""); xvid.className = "hide"; xvid.style.cssText = "width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)"; xth.appendChild(xvid); var xinfo = el("span", "hint"); xth.appendChild(xinfo); var xrm = el("button", "btn", "Remove"); xrm.type = "button"; xth.appendChild(xrm); sub2.appendChild(xth);
+  var xtw = el("div", "hide"); xtw.id = "xtw"; sub2.appendChild(xtw);
+  var xtl = el("label", "", "Start playing at 0.0 s"); xtl.htmlFor = "xt"; xtw.appendChild(xtl);
+  var xt = el("input"); xt.type = "range"; xt.id = "xt"; xt.min = 0; xt.max = 1; xt.step = 0.1; xt.value = 0; xtw.appendChild(xt);
+  xtw.appendChild(el("p", "hint", "Pick where in your video or GIF it begins, so you can skip the start or jump near the end. In the small preview above, a video jumps to that moment. Seconds on screen follows along until you set it yourself. A GIF start point needs a recent Chrome, Edge or Safari; elsewhere a GIF always starts at its beginning."));
   var xr = el("div", "row"); sub2.appendChild(xr);
   (function () { var c = el("div"); lab(c, "xm", "How it shows"); var s2 = el("select"); s2.id = "xm"; [["full", "Fills the screen"], ["fit", "Whole picture, nothing cropped"], ["center", "Centered, over the page"]].forEach(function (o) { var op = el("option", "", o[1]); op.value = o[0]; s2.appendChild(op); }); c.appendChild(s2); xr.appendChild(c); })();
   (function () { var c = el("div"); lab(c, "xs", "Seconds on screen"); var r = el("input"); r.type = "range"; r.id = "xs"; r.min = 2; r.max = 10; r.value = 4; c.appendChild(r); xr.appendChild(c); })();
@@ -562,8 +607,8 @@ function buildMaker(root) {
   asub.appendChild(el("p", "hint", "If your MP4 has its own sound, that sound is used automatically and you can skip this. Upload a sound here only if the video is silent or you want to replace its sound. MP3, WAV, M4A or OGG, up to 3 MB and about 20 seconds. It starts the moment they tap Open the card, with whichever animation you chose. Phones only allow sound after a tap, which is why it waits for that tap."));
 
   /* 3 shape */
-  var p3 = el("div", "panel"); R.appendChild(p3);
-  p3.appendChild(el("h2", "", "3. Card shape and code"));
+  var p3 = el("div", "panel"); PANES.card.appendChild(p3);
+  p3.appendChild(el("h2", "", "4. Card shape and code"));
   var shw = el("div", "shapes"); p3.appendChild(shw);
   var shBtns = {};
   ORDER.forEach(function (k) {
@@ -571,7 +616,7 @@ function buildMaker(root) {
     var ic = el("canvas"); ic.width = 128; ic.height = 128; var sh = SHAPES[k], x = ic.getContext("2d"), sc = Math.min(116 / sh.W, 116 / sh.H);
     x.translate((128 - sh.W * sc) / 2, (128 - sh.H * sc) / 2); x.scale(sc, sc); x.fillStyle = "#ec5577"; x.fill(sh.path());
     b.appendChild(ic); b.appendChild(el("span", "", sh.name)); shw.appendChild(b); shBtns[k] = b;
-    b.onclick = function () { S.shape = k; ORDER.forEach(function (j) { shBtns[j].setAttribute("aria-pressed", j === k ? "true" : "false"); }); later(); };
+    b.onclick = function () { showView("card"); S.shape = k; ORDER.forEach(function (j) { shBtns[j].setAttribute("aria-pressed", j === k ? "true" : "false"); }); later(); };
   });
   lab(p3, "qs", "Code size"); var qs = el("input"); qs.type = "range"; qs.id = "qs"; qs.min = 55; qs.max = 100; qs.value = 80; p3.appendChild(qs);
   p3.appendChild(el("p", "hint", "Smaller leaves more room for your picture. The meter below tells you when it gets too small to scan."));
@@ -579,8 +624,8 @@ function buildMaker(root) {
   input(p3, "cl", "Words on the card", "text");
 
   /* 4 where */
-  var p4 = el("div", "panel"); R.appendChild(p4);
-  p4.appendChild(el("h2", "", "4. Where the invitation lives"));
+  var p4 = el("div", "panel"); PANES.pub.appendChild(p4);
+  p4.appendChild(el("h2", "", "5. Where the invitation lives, and publishing"));
   var fml = el("label", "chk"); var fm = el("input"); fm.type = "checkbox"; fm.id = "fm"; fml.appendChild(fm); fml.appendChild(document.createTextNode("Save the invitation as its own page file")); p4.appendChild(fml);
   p4.appendChild(el("p", "hint", "Gives a short, easy-to-scan code and allows a picture and a long message. You upload one small file to any web host. Without it, the whole invitation rides inside the code."));
   lab(p4, "base", "Web address of your folder"); var bi = el("input"); bi.id = "base"; bi.type = "url"; bi.placeholder = "https://example.com/invite/"; p4.appendChild(bi);
@@ -656,9 +701,13 @@ function buildMaker(root) {
   };
   p4.appendChild(fnw);
 
+  /* preview column: the card, or what they see */
+  var vbar = el("div", "vtoggle"); R.appendChild(vbar);
+  var vb1 = el("button", "btn vt", "The card"), vb2 = el("button", "btn vt", "What they see"); vb1.type = vb2.type = "button"; vbar.appendChild(vb1); vbar.appendChild(vb2);
+  var back = el("button", "btn back", "Back to editing"); back.type = "button"; R.appendChild(back);
   /* 5 card */
   var p5 = el("div", "panel"); R.appendChild(p5);
-  p5.appendChild(el("h2", "", "5. Print the card"));
+  p5.appendChild(el("h2", "", "The printed card"));
   var qb = el("div", "qrbox"); p5.appendChild(qb);
   var cv = el("canvas"); cv.id = "card"; qb.appendChild(cv);
   var meter = el("div", "meter"); meter.appendChild(el("i")); p5.appendChild(meter);
@@ -674,12 +723,26 @@ function buildMaker(root) {
   p6.appendChild(el("h2", "", "What they see"));
   var pb = el("div", "btns"); pb.style.marginTop = "0"; p6.appendChild(pb);
   var rp = el("button", "btn rose", "Replay the opening"); rp.type = "button"; pb.appendChild(rp);
-  p6.appendChild(el("p", "hint", "Press Replay, then Open the card inside the preview to see the animation."));
+  p6.appendChild(el("p", "hint", "Replay plays the opening right away, with your sound."));
   var pv = el("div"); pv.id = "pv"; pv.style.marginTop = "12px"; p6.appendChild(pv);
-  var p7 = el("div", "panel"); R.appendChild(p7);
+  var p7 = el("div", "panel"); PANES.pub.appendChild(p7);
   p7.appendChild(el("h2", "", "Before you give it"));
   var ol = el("ol", "steps"); p7.appendChild(ol);
   ["Scan the printed card with your own phone, and with a friend's phone.", "Check the date, the place and the reply button on the invitation.", "Tell them a card is coming, or sign it by hand, so the code is not a mystery.", "Never put a payment or login on this kind of page."].forEach(function (t) { ol.appendChild(el("li", "", t)); });
+  VIEWS.card = p5; VIEWS.see = p6;
+  function showView(v) {
+    VIEWS.card.classList.toggle("hide", v !== "card"); VIEWS.see.classList.toggle("hide", v !== "see");
+    vb1.setAttribute("aria-pressed", v === "card" ? "true" : "false"); vb2.setAttribute("aria-pressed", v === "see" ? "true" : "false");
+  }
+  vb1.onclick = function () { showView("card"); }; vb2.onclick = function () { showView("see"); };
+  function showTab(k) {
+    Object.keys(PANES).forEach(function (j) { PANES[j].classList.toggle("hide", j !== k); TABS[j].setAttribute("aria-selected", j === k ? "true" : "false"); });
+    showView({ write: "see", pics: "card", open: "see", card: "card", pub: "card" }[k]);
+  }
+  var CARDIDS = { cpic: 1, zm: 1, px: 1, py: 1, qs: 1, cl: 1, cut: 1 };
+  ["input", "change"].forEach(function (ev) { L.addEventListener(ev, function (e) { var id = e.target && e.target.id; if (!id || id === "gt" || id === "gr" || id === "gf" || id === "base" || id === "fn" || id === "fm") return; showView(CARDIDS[id] ? "card" : "see"); }); });
+  back.onclick = function () { tabBar.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  var fab = el("button", "btn rose fab", "Preview"); fab.type = "button"; fab.onclick = function () { R.scrollIntoView({ behavior: "smooth", block: "start" }); }; w.appendChild(fab);
   root.appendChild(w);
 
   /* defaults */
@@ -766,10 +829,10 @@ function buildMaker(root) {
       : "Each dot prints " + mm.toFixed(2) + " mm. The code should scan easily.";
     renderInvite(pv, o, invOpts({ autoOpen: true }));
   }
-  function fxObj() { return (S.fxSrc || S.audio) ? { src: S.fxSrc, kind: S.fxKind, vsound: S.fxSound, mode: $("xm").value, zoom: Number($("xz").value), px: Number($("xpx").value), py: Number($("xpy").value), secs: Number($("xs").value), style: $("xst").value, audio: S.audio, vol: Number($("av").value) } : null; }
+  function fxObj() { return (S.fxSrc || S.audio) ? { src: S.fxSrc, kind: S.fxKind, vsound: S.fxSound, mode: $("xm").value, zoom: Number($("xz").value), px: Number($("xpx").value), py: Number($("xpy").value), start: Number($("xt").value), secs: Number($("xs").value), style: $("xst").value, audio: S.audio, vol: Number($("av").value) } : null; }
   function invOpts(extra) { var o = { contained: true, bg: S.invSrc, fx: fxObj() }; if (extra) Object.keys(extra).forEach(function (k) { o[k] = extra[k]; }); return o; }
   function later() { clearTimeout(timer); timer = setTimeout(draw, 160); }
-  ids.concat(["base", "zm", "px", "py", "qs", "cl", "cut", "fm", "fn", "xm", "xs", "xz", "xpx", "xpy", "xst", "av"]).forEach(function (k) { $(k).addEventListener("input", later); $(k).addEventListener("change", later); });
+  ids.concat(["base", "zm", "px", "py", "qs", "cl", "cut", "fm", "fn", "xm", "xs", "xt", "xz", "xpx", "xpy", "xst", "av"]).forEach(function (k) { $(k).addEventListener("input", later); $(k).addEventListener("change", later); });
   fni.addEventListener("input", function () { S.fnEdited = true; });
   bi.addEventListener("change", function () { try { localStorage.setItem("si-base", bi.value.trim()); } catch (e) {} });
 
@@ -788,6 +851,28 @@ function buildMaker(root) {
   crm.onclick = function () { S.cardImg = null; cpic.value = ""; cth.classList.add("hide"); later(); };
   pickInto(ipic, 1600, true, function (r) { S.invSrc = r.src; iim.src = r.src; iinfo.textContent = kb(r.bytes) + (r.kept ? ", keeps moving" : ""); ith.classList.remove("hide"); later(); });
   irm.onclick = function () { S.invSrc = ""; ipic.value = ""; ith.classList.add("hide"); later(); };
+  function fmtS(v) { return Number(v).toFixed(1) + " s"; }
+  function setStartRange(dur) {
+    S.fxDur = dur || 0; var t = $("xt"); t.max = Math.max(0, Math.floor((S.fxDur - 0.2) * 10) / 10); t.value = 0;
+    $("xtw").classList.toggle("hide", !(S.fxDur >= 1)); xtl.textContent = "Start playing at " + fmtS(0) + " (of " + fmtS(S.fxDur) + ")";
+  }
+  async function gifDuration(src) {
+    if (typeof ImageDecoder === "undefined" || !/^data:image\/gif/.test(src)) return 0;
+    try {
+      var b = atob(src.slice(src.indexOf(",") + 1)), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+      var d = new ImageDecoder({ data: u, type: "image/gif" }); await d.tracks.ready; var n = d.tracks.selectedTrack.frameCount, ms = 0;
+      for (var k = 0; k < n; k++) { var r = await d.decode({ frameIndex: k }); ms += (r.image.duration || 100000) / 1000; r.image.close(); }
+      d.close(); return n > 1 ? ms / 1000 : 0;
+    } catch (e) { return 0; }
+  }
+  function autoSecs() {
+    if (S.fxDur && !S.secsEdited) { var sx = $("xs"); sx.value = Math.min(Number(sx.max), Math.max(2, Math.ceil(S.fxDur - Number($("xt").value)))); }
+  }
+  $("xs").addEventListener("input", function () { S.secsEdited = true; });
+  $("xt").addEventListener("input", function () {
+    xtl.textContent = "Start playing at " + fmtS($("xt").value) + " (of " + fmtS(S.fxDur) + ")"; autoSecs();
+    if (S.fxKind === "video") { try { xvid.currentTime = Number($("xt").value); } catch (e) {} }
+  });
   function showFxThumb(r, isVideo) {
     S.fxSrc = r.src; S.fxKind = isVideo ? "video" : "image"; S.fxSound = !!(isVideo && r.hasAudio);
     xim.classList.toggle("hide", isVideo); xvid.classList.toggle("hide", !isVideo);
@@ -795,6 +880,11 @@ function buildMaker(root) {
     xinfo.textContent = (isVideo ? "Video, " + r.duration.toFixed(1) + " s, " + kb(r.bytes) + (r.hasAudio ? ". Has sound: used automatically." : ". No sound found. Upload a sound below if you want one.") : kb(r.bytes) + (r.kept ? ", keeps moving" : ""));
     xth.classList.remove("hide"); xs.value = "custom";
     var secs = $("xs"); if (isVideo) { secs.max = 30; secs.value = Math.min(30, Math.max(2, Math.ceil(r.duration))); } else { secs.max = 10; if (Number(secs.value) > 10) secs.value = 4; }
+    S.secsEdited = false;
+    if (isVideo) { setStartRange(r.duration); } else {
+      setStartRange(0);
+      if (/^data:image\/gif/.test(r.src)) gifDuration(r.src).then(function (d) { if (d && S.fxSrc === r.src) { setStartRange(d); S.secsEdited = false; var sx = $("xs"); sx.value = Math.min(Number(sx.max), Math.max(2, Math.ceil(d))); later(); } });
+    }
     later();
   }
   xpic.addEventListener("change", function () {
@@ -807,7 +897,7 @@ function buildMaker(root) {
     if (isVid) loadVideo(f, 8 * 1048576).then(function (r) { showFxThumb(r, true); }, fail);
     else loadPic(f, 1600, true, 6 * 1048576).then(function (r) { showFxThumb(r, false); }, fail);
   });
-  xrm.onclick = function () { $("xz").value = 100; $("xpx").value = 50; $("xpy").value = 50; S.fxSrc = ""; S.fxKind = "image"; S.fxSound = false; xpic.value = ""; xth.classList.add("hide"); xvid.removeAttribute("src"); $("xs").max = 10; if (Number($("xs").value) > 10) $("xs").value = 4; if (xs.value === "custom") xs.value = "fireworks"; later(); };
+  xrm.onclick = function () { setStartRange(0); S.secsEdited = false; $("xz").value = 100; $("xpx").value = 50; $("xpy").value = 50; S.fxSrc = ""; S.fxKind = "image"; S.fxSound = false; xpic.value = ""; xth.classList.add("hide"); xvid.removeAttribute("src"); $("xs").max = 10; if (Number($("xs").value) > 10) $("xs").value = 4; if (xs.value === "custom") xs.value = "fireworks"; later(); };
   apic.addEventListener("change", function () {
     var f = apic.files && apic.files[0]; if (!f) return;
     if (f.size > 3 * 1048576) { apic.value = ""; $("status").textContent = "That sound is " + (f.size / 1048576).toFixed(1) + " MB. Pick one under 3 MB."; return; }
@@ -825,12 +915,13 @@ function buildMaker(root) {
   });
   aplay.onclick = function () { try { if (window.__siA) window.__siA.pause(); var a = new Audio(S.audio); a.volume = Number($("av").value) / 100; window.__siA = a; a.play(); } catch (e) {} };
   arm.onclick = function () { S.audio = ""; S.audioName = ""; apic.value = ""; ath.classList.add("hide"); try { if (window.__siA) window.__siA.pause(); } catch (e) {} later(); };
-  rp.onclick = function () { renderInvite(pv, read(), invOpts()); };
+  rp.onclick = function () { showView("see"); renderInvite(pv, read(), invOpts()); var ob = Array.prototype.filter.call(pv.querySelectorAll("button"), function (x) { return /Open the card/.test(x.textContent); })[0]; if (ob) ob.click(); };
   tl.onclick = function () { try { navigator.clipboard.writeText(ta.value).then(function () { tl.textContent = "Copied"; }, function () { ta.select(); tl.textContent = "Select and copy"; }); } catch (e) { ta.select(); tl.textContent = "Select and copy"; } };
   ta.addEventListener("focus", function () { ta.select(); });
   dl.onclick = function () { cv.toBlob(function (b) { if (!b) return; saveFile("invitation-card.png", b).then(function (r) { $("status").textContent = r === "declined" ? "Save cancelled." : "Card image sent to your downloads."; }); }, "image/png"); };
   dpg.onclick = function () { var o = read(); buildLockedFile(o, S.invSrc, fxObj(), S.key).then(function (txt) { var blob = new Blob([txt], { type: "text/html" }); return saveFile($("fn").value || "invitation.html", blob); }).then(function (r) { $("status").textContent = r === "declined" ? "Save cancelled." : "Locked page file sent to your downloads. Upload it to the invites folder under that exact name."; }, function () { $("status").textContent = "Could not lock the file. Open this page over https and try again."; }); };
   if (document.fonts && document.fonts.load) { Promise.all([document.fonts.load('800 80px "Bricolage Grotesque"'), document.fonts.load('700 40px "DM Sans"')]).then(later, function () {}); }
+  showTab("write");
   draw();
 }
 

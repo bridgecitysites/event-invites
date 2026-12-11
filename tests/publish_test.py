@@ -28,6 +28,7 @@ async def main():
         await pg.route("https://api.github.com/**", api)
         await pg.goto(base + "index.html"); await pg.wait_for_timeout(500)
         for k, v in [("f", "Sam"), ("t", "Alex"), ("h", "Dinner with me?"), ("p", "The Cabin"), ("a", "1 Main St"), ("c", "555-0100")]: await pg.fill("#" + k, v)
+        await pg.click("role=tab[name=\"5 Publish\"]")
         await pg.fill("#base", base + "invites/"); await pg.fill("#gt", TOKEN); await pg.fill("#gr", "me/repo")
         key = await pg.evaluate("S.key"); fn = await pg.input_value("#fn")
         # 401

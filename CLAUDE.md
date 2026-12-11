@@ -22,3 +22,6 @@ This is the "Scan to invite" app (Bridge City R&D idea V-018), built for the own
 - 2026-12-10: page files are now locked (AES-GCM, key in the card QR after #); file names are random and no longer contain the recipient's name.
 - 2026-12-10: zoom, move and "whole picture" mode for the uploaded opening animation.
 - 2026-12-10: Publish button (one-click commit to the repo with the owner's token, then a live check).
+- 2026-12-10: maker page reorganized into five tabs (Write, Pictures, Opening, Card, Publish) with a sticky preview beside them; Replay now plays the opening at once.
+- 2026-12-10: start point for an uploaded video or GIF opening animation (a GIF start point needs ImageDecoder, so a recent Chrome, Edge or Safari).
+- 2026-12-10: invitation page ignores stray spaces or a percent-encoded space in the code after the #k.

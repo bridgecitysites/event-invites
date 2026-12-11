@@ -39,3 +39,7 @@ All run 2026-12-10 in a headless Chrome with Playwright (🟢 our test). Scripts
 ## Running the tests
 
 `tests/smoke.py` opens `index.html` from this folder, builds a sample invitation file and opens it. Needs Python, `playwright`, and Chrome. The scripts in `tests/legacy-checks/` are the one-off checks written during the build; they use `/tmp` paths and test media (a dog photo, a GIF, a WAV, two MP4s) that are not stored here, so edit the paths or make your own files before running them.
+
+- `tests/start_point_test.py`: builds a GIF and a video that change colour over time and checks that starting at 1.0 s, 2.0 s or 3.0 s shows the right colour first, and that seconds on screen follows the start point. Needs ffmpeg, Pillow, Playwright and Chrome.
+- `tests/smoke.py` also checks that a code with a stray space still opens the invitation.
+

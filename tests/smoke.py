@@ -33,6 +33,8 @@ async def main():
             await q.close(); return has_open, sheet, txt
         ok_open, ok_sheet, ok_txt = await open_with("#k" + key)
         if not (ok_open and ok_sheet == 1 and "Dinner with me" in ok_txt): fails.append("right code did not open")
+        sp_open, sp_sheet, sp_txt = await open_with("#k" + key[:8] + "%20" + key[8:])
+        if not (sp_open and sp_sheet == 1): fails.append("code with a stray space should still open")
         n_open, _, n_txt = await open_with("")
         if n_open or "Dinner with me" in n_txt: fails.append("no code should not open")
         w_open, _, w_txt = await open_with("#kAAAAAAAAAAAAAAAAAAAAAA")
@@ -45,6 +47,7 @@ async def main():
         # QR decode for each shape
         try:
             import cv2, numpy as np
+            await pg.click("role=tab[name=\"4 Card\"]")
             for idx, shape in enumerate(["rect", "ship", "heart", "bone", "ticket"]):
                 await pg.locator(".shp").nth(idx).click(); await pg.wait_for_timeout(600)
                 png = await pg.evaluate("document.getElementById('card').toDataURL('image/png')")

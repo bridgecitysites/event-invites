@@ -73,3 +73,16 @@ The owner asked to skip uploading the file by hand (option 2 of [research-stream
 | Copy-reply button invisible (dark on dark) | CSS fix inside the white sheet |
 | Double full stop in the date line | Strip a trailing full stop |
 | Artifact preview sandbox blocks print, mailto and direct downloads, and its link is private | Declared the downloads capability; real use needs public hosting, which is why this repo and GitHub Pages exist |
+
+## 10. Reorganizing the maker page, and a start point for the opening animation
+
+Asked (6:30 pm, Dec 10): the page felt all over the place, because he had to scroll down to see what the guest sees and back up to edit the animation; and he wanted to choose where in an uploaded video or GIF the opening animation begins.
+
+Decided:
+- Five tabs on the left (Write, Pictures, Opening, Card, Publish) and a preview that stays in view on the right. The preview switches between the printed card and what the guest sees, and each tab picks the likely view. Changing a card setting shows the card, and changing anything else shows the guest view. On a phone the preview is reached with a floating Preview button, and "Back to editing" returns.
+- Replay now starts the opening at once instead of waiting for a tap on "Open the card".
+- Start point: a slider, "Start playing at", appears once a video or GIF with a known length is uploaded. A video seeks to that moment. A GIF is drawn frame by frame with ImageDecoder from the chosen moment, looping back to it. Seconds on screen follows the start point until he sets it himself. Without ImageDecoder a GIF always starts at its beginning, and the slider is hidden for it.
+- The invitation page now ignores spaces in the code, because a link he pasted into his phone had picked up stray spaces. A space in the path itself still breaks the address; that has to be fixed in the link.
+
+Checked: tests/smoke.py, tests/publish_test.py, and the new tests/start_point_test.py (a GIF and a video whose colours change over time; the colour shown first proves the start point). Not checked: a real phone, sound, and iPhone videos.
+
