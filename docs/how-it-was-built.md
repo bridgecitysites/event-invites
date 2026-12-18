@@ -86,3 +86,7 @@ Decided:
 
 Checked: tests/smoke.py, tests/publish_test.py, and the new tests/start_point_test.py (a GIF and a video whose colours change over time; the colour shown first proves the start point). Not checked: a real phone, sound, and iPhone videos.
 
+
+## 2026-12-18: print first, edit the details later
+
+The owner was away from his computer and needed to print the card at once, but wanted to change what the invitation shows afterwards. The card's code (the part after `#k`) and the page file name were made new on every page load, so a printed QR could not be kept while editing. Decision: the maker can take an earlier card's address (file name and code), and Publish can replace the file already published under that name. Replacing is a tick box, off by default, so a file is never overwritten by accident. The code is still never saved or committed by the maker; the owner keeps the printed card's address himself.

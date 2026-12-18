@@ -46,3 +46,10 @@
 - A GIF that has only one frame has no start point.
 - The start point is saved inside the locked file with the other animation settings.
 
+
+## Keeping a printed card while editing (2026-12-18)
+
+- Copy the code's address before you print. It holds the file name and the code that the QR carries.
+- Later, on the Publish tab, paste it under "Printed the card already?", press Use, tick "Replace the page file already published under this name" and publish. The printed QR then opens the new details.
+- The page file name and the code cannot change after printing. The card's picture, words and shape are printed and cannot change either; only what the invitation page shows can.
+- Anyone with the address (it includes the code) can open the invitation, so keep it private.
