@@ -732,6 +732,9 @@ function buildMaker(root) {
   var bt = el("div", "btns"); p5.appendChild(bt);
   var dl = el("button", "btn rose", "Download card image"); dl.type = "button"; bt.appendChild(dl);
   var tl = el("button", "btn", "Copy the code's address"); tl.type = "button"; bt.appendChild(tl);
+  var sb = el("button", "btn mint", "Share card and link"); sb.type = "button"; bt.appendChild(sb);
+  var sm = el("button", "btn", "Send by text"); sm.type = "button"; bt.appendChild(sm);
+  p5.appendChild(el("p", "hint", "Publish the locked invitation first. Share only with your intended recipient: the link contains the private viewing code. Messages are sent by you, not by this maker."));
   var ta = el("textarea", "copybox"); ta.id = "link"; ta.readOnly = true; ta.style.marginTop = "12px"; p5.appendChild(ta);
   var pinfo = el("p", "hint"); pinfo.id = "pinfo"; p5.appendChild(pinfo);
 
@@ -934,6 +937,38 @@ function buildMaker(root) {
   arm.onclick = function () { S.audio = ""; S.audioName = ""; apic.value = ""; ath.classList.add("hide"); try { if (window.__siA) window.__siA.pause(); } catch (e) {} later(); };
   rp.onclick = function () { showView("see"); renderInvite(pv, read(), invOpts()); var ob = Array.prototype.filter.call(pv.querySelectorAll("button"), function (x) { return /Open the card/.test(x.textContent); })[0]; if (ob) ob.click(); };
   tl.onclick = function () { try { navigator.clipboard.writeText(ta.value).then(function () { tl.textContent = "Copied"; }, function () { ta.select(); tl.textContent = "Select and copy"; }); } catch (e) { ta.select(); tl.textContent = "Select and copy"; } };
+  function shareAddress() {
+    draw();
+    try {
+      var u = new URL(ta.value);
+      if (u.protocol !== "https:" || !/^#k[A-Za-z0-9_-]+$/.test(u.hash)) throw Error("locked link required");
+      return u.href;
+    } catch (e) { st.textContent = "Use a locked invitation with an HTTPS hosting address before sharing."; return ""; }
+  }
+  sm.onclick = function () {
+    var url = shareAddress(); if (!url) return;
+    var apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    location.href = "sms:" + (apple ? "&" : "?") + "body=" + encodeURIComponent("You're invited! Open your invitation: " + url);
+    st.textContent = "Choose the recipient in Messages and press Send. If Messages did not open, copy the address above.";
+  };
+  sb.onclick = async function () {
+    var url = shareAddress(); if (!url) return;
+    if (!navigator.share) { ta.focus(); st.textContent = "Sharing is unavailable here. Download the card image and copy the address, then attach both in your messaging app."; return; }
+    var payload = {title:"An invitation", text:"You're invited!", url:url};
+    try {
+      if (navigator.canShare && typeof File === "function") {
+        var data = cv.toDataURL("image/png").split(",")[1];
+        var bytes = Uint8Array.from(atob(data), function(ch){return ch.charCodeAt(0);});
+        var file = new File([bytes], "invitation-card.png", {type:"image/png"});
+        var combined = {title:"An invitation", text:"You're invited! " + url, files:[file]};
+        if (navigator.canShare(combined)) payload = combined;
+      }
+      await navigator.share(payload);
+      st.textContent = "Share sheet closed. Check your messaging app to confirm delivery.";
+    } catch(e) {
+      if (e.name !== "AbortError") { ta.focus(); st.textContent = "Could not share. Copy the address and download the card image to send manually."; }
+    }
+  };
   ta.addEventListener("focus", function () { ta.select(); });
   dl.onclick = function () { cv.toBlob(function (b) { if (!b) return; saveFile("invitation-card.png", b).then(function (r) { $("status").textContent = r === "declined" ? "Save cancelled." : "Card image sent to your downloads."; }); }, "image/png"); };
   dpg.onclick = function () { var o = read(); buildLockedFile(o, S.invSrc, fxObj(), S.key).then(function (txt) { var blob = new Blob([txt], { type: "text/html" }); return saveFile($("fn").value || "invitation.html", blob); }).then(function (r) { $("status").textContent = r === "declined" ? "Save cancelled." : "Locked page file sent to your downloads. Upload it to the invites folder under that exact name."; }, function () { $("status").textContent = "Could not lock the file. Open this page over https and try again."; }); };
