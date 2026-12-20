@@ -53,3 +53,6 @@
 - Later, on the Publish tab, paste it under "Printed the card already?", press Use, tick "Replace the page file already published under this name" and publish. The printed QR then opens the new details.
 - The page file name and the code cannot change after printing. The card's picture, words and shape are printed and cannot change either; only what the invitation page shows can.
 - Anyone with the address (it includes the code) can open the invitation, so keep it private.
+
+## Digital sharing
+Publish the locked page first. Send by text opens the device SMS composer with the private invitation URL; choose the recipient and send yourself. Share card and link opens the native share sheet, attaching the PNG where supported. Some apps discard attachments or text; check both before sending. Desktop fallback is copy address and download image. No delivery tracking, automatic messages or voice calls. The viewing code is a bearer secret: anyone receiving or forwarding the complete link can open it. Real Android/iOS tests pending.
