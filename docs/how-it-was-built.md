@@ -90,3 +90,6 @@ Checked: tests/smoke.py, tests/publish_test.py, and the new tests/start_point_te
 ## 2026-12-18: print first, edit the details later
 
 The owner was away from his computer and needed to print the card at once, but wanted to change what the invitation shows afterwards. The card's code (the part after `#k`) and the page file name were made new on every page load, so a printed QR could not be kept while editing. Decision: the maker can take an earlier card's address (file name and code), and Publish can replace the file already published under that name. Replacing is a tick box, off by default, so a file is never overwritten by accident. The code is still never saved or committed by the maker; the owner keeps the printed card's address himself.
+
+## 2026-12-20 — digital delivery
+Owner requested sending cards by text or phone. Added Send by text and Share card and link in the maker. Native share uses PNG plus private URL when supported, otherwise shares the URL. No automated sending, provider, or change to the encrypted runtime. Publish first. Phone and smoke tests pending.
