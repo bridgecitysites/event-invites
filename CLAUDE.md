@@ -26,3 +26,5 @@ This is the "Scan to invite" app (Bridge City R&D idea V-018), built for the own
 - 2026-12-10: start point for an uploaded video or GIF opening animation (a GIF start point needs ImageDecoder, so a recent Chrome, Edge or Safari).
 - 2026-12-10: invitation page ignores stray spaces or a percent-encoded space in the code after the #k.
 - 2026-12-18: Publish tab can reuse a printed card's code (paste the address from the card) and replace the published page file, so a card can be printed first and its details edited later.
+
+- 2026-12-20: added maker-only SMS link and native share sheet with PNG plus locked link where supported; phone tests pending.
