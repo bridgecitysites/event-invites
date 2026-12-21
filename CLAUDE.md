@@ -30,3 +30,4 @@ This is the "Scan to invite" app (Bridge City R&D idea V-018), built for the own
 - 2026-12-20: added maker-only SMS link and native share sheet with PNG plus locked link where supported; phone tests pending.
 - 2026-12-21: restored an owner-authorized locked invitation at its existing printed QR destination; the private content and viewing code were not committed in plaintext. No maker or hosting-setting changes.
 - 2026-12-21: owner approved optional, disclosed invitation activity logging and a private R&D dashboard. The original invitation is still locked and the printed QR destination is unchanged.
+- 2026-12-21: added a red decline choice to one already published invitation, preserving the encrypted details, printed QR and activity logging. The choice prepares a reply on the recipient's phone and does not send automatically.
