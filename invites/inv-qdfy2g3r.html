@@ -64,7 +64,7 @@ textarea{min-height:96px;resize:vertical}
 /* invitation page (shared with the standalone page file) */
 .stage{--bgimg:none;position:relative;min-height:100vh;background-color:var(--ink);background-image:var(--bgimg);background-size:cover;background-position:center;overflow:hidden}
 .stage::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 40% at 50% 0%,rgba(236,85,119,.2),transparent)}
-.stage.hasbg::before{background:linear-gradient(rgba(12,7,20,.3),rgba(12,7,20,.7))}
+.stage.hasbg::before{background:linear-gradient(rgba(12,7,20,.3),rgba(12,7,20,.7))}.stage.front{display:flex;align-items:flex-end;justify-content:center;background-size:contain;background-repeat:no-repeat;background-position:center top;background-color:#16111f}.stage.front .inv{width:100%;padding:18px 16px 22px}.stage.front::before{background:linear-gradient(transparent 20%,rgba(12,7,20,.12) 50%,rgba(12,7,20,.8) 100%)}.stage.front .env{padding:22px 18px}
 .stage.pvs{min-height:640px;border-radius:12px}
 .inv{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:20px 16px 56px}
 .pvs .inv{padding-top:16px;padding-bottom:28px}
@@ -250,7 +250,7 @@ function renderInvite(root, data, opts) {
   var d = clean(data), contained = !!opts.contained;
   root.textContent = "";
   var stage = el("div", "stage" + (contained ? " pvs" : "") + (opts.fx && opts.fx.front ? " hasbg" : ""));
-  if (opts.fx && opts.fx.front) stage.style.setProperty("--bgimg", 'url("' + opts.fx.front + '")');
+  if (opts.fx && opts.fx.front) { stage.classList.add("front"); stage.style.setProperty("--bgimg", 'url("' + opts.fx.front + '")'); }
   root.appendChild(stage);
   var box = el("div", "inv"); stage.appendChild(box);
   var sender = d.f || "Someone who thought of you";
@@ -260,6 +260,7 @@ function renderInvite(root, data, opts) {
   from.appendChild(ft); box.appendChild(from);
 
   function openSheet() {
+    stage.classList.remove("front");
     if (opts.bg) { stage.classList.add("hasbg"); stage.style.setProperty("--bgimg", 'url("' + opts.bg + '")'); }
     box.textContent = ""; box.appendChild(from);
     if (!contained) { try { window.scrollTo(0, 0); } catch (e) {} }
