@@ -22,7 +22,7 @@
 - **No picture blended into the QR code.** It can make the scan fail. The code stays on a white plate.
 - **No passwords, payments or app installs** on any invitation page. The FTC has warned that QR codes on unexpected packages can lead to scams, and this page must never look like one.
 - **No fake urgency or social proof.** Only real dates and details; no invented countdown timers, counts or testimonials.
-- **No storing of replies or personal data.** There is no server. Replies exist only in the sender's own messages.
+- **No storing of replies or personal data by the invitation maker.** Replies exist only in the sender's own messages. A specific invitation may opt into disclosed, minimal activity logging for R&D; see [activity-tracking.md](activity-tracking.md).
 - **No selling.** This is a personal-use tool. Selling it would need the trust, privacy and legal work noted in [research-v018.md](research-v018.md).
 
 ## Privacy: what is public and what is not
@@ -56,3 +56,7 @@
 
 ## Digital sharing
 Publish the locked page first. Send by text opens the device SMS composer with the private invitation URL; choose the recipient and send yourself. Share card and link opens the native share sheet, attaching the PNG where supported. Some apps discard attachments or text; check both before sending. Desktop fallback is copy address and download image. No delivery tracking, automatic messages or voice calls. The viewing code is a bearer secret: anyone receiving or forwarding the complete link can open it. Real Android/iOS tests pending.
+
+## Optional invitation activity (2026-12-21)
+
+When the owner explicitly enables tracking for an invitation, the page displays a notice, records a successful visible load and records a tap on Open the card. The private owner dashboard shows timestamps and totals. A view does not prove a physical QR scan or a particular recipient; no visitor names, IP addresses, locations, device information, invitation wording, or QR keys are stored in the activity log. Ordinary invitations remain untracked.
