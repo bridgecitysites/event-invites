@@ -4,7 +4,7 @@ This is the "Scan to invite" app (Bridge City R&D idea V-018), built for the own
 
 - **One file.** The app is `index.html` plus `vendor/qrcode.js`. Keep it a single vanilla HTML/JS file with no build step and no server.
 - **Keep the shared runtime shared.** `el, enc, dec, clean, whenText, stamp, playFx, renderInvite` are copied into every downloaded invitation by `Function.toString`. Do not make them depend on maker-only variables, and do not use outside helpers inside them.
-- **Rules for the invitation page** (from the owner): no passwords, no payments, no app installs; the sender's name comes first; only real details (no fake timers, counts or testimonials); nothing stored or sent to a server.
+- **Rules for the invitation page** (from the owner): no passwords, no payments, no app installs; the sender's name comes first; only real details (no fake timers, counts or testimonials); nothing stored or sent to a server by default. The owner may explicitly enable disclosed, minimal R&D activity logging for a specific invitation; see `docs/activity-tracking.md`.
 - **Page files must stay locked.** The repo is public. Never put names, messages, places, phone numbers, emails, photos, videos or sounds in any committed file in plain form, and never commit the viewing code (the `#k...` part of the card address). Only locked files go in `invites/`.
 - **The Publish button** (in `index.html`, near `pbtn`) sends only to `api.github.com`. Never log, store permanently, commit or show the token, and keep personal text out of the commit message and file name. Run `tests/publish_test.py` after changing it.
 - **Never publish a real person's invitation** or picture without the owner's say-so. Files in `invites/` are public if the repo is public.
@@ -29,3 +29,4 @@ This is the "Scan to invite" app (Bridge City R&D idea V-018), built for the own
 
 - 2026-12-20: added maker-only SMS link and native share sheet with PNG plus locked link where supported; phone tests pending.
 - 2026-12-21: restored an owner-authorized locked invitation at its existing printed QR destination; the private content and viewing code were not committed in plaintext. No maker or hosting-setting changes.
+- 2026-12-21: owner approved optional, disclosed invitation activity logging and a private R&D dashboard. The original invitation is still locked and the printed QR destination is unchanged.
