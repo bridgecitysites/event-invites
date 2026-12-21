@@ -28,3 +28,4 @@ This is the "Scan to invite" app (Bridge City R&D idea V-018), built for the own
 - 2026-12-18: Publish tab can reuse a printed card's code (paste the address from the card) and replace the published page file, so a card can be printed first and its details edited later.
 
 - 2026-12-20: added maker-only SMS link and native share sheet with PNG plus locked link where supported; phone tests pending.
+- 2026-12-21: restored an owner-authorized locked invitation at its existing printed QR destination; the private content and viewing code were not committed in plaintext. No maker or hosting-setting changes.
