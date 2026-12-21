@@ -109,3 +109,7 @@ The owner asked for a red decline option at the bottom of the already published 
 ## Coarse browser context (2026-12-21)
 
 The owner asked for additional information about invitation activity without new guest steps. The existing private dashboard was expanded with broad device/OS/browser category columns, tagged link labels, and a test filter. Only the previously authorised tracked invitation sends these categories after updating its guest notice; the default maker is unchanged. Exact models, raw user agents, IP addresses, location, fingerprints and persistent visitor identifiers are intentionally excluded. The five historical rows were preserved and retain null context, and confirmed owner/assistant tests are labelled by their known timestamps. The live dashboard migration, build, TypeScript check and isolated category tests succeeded. The live guest invitation was not opened for testing to avoid creating misleading activity.
+
+## Shorter activity notice (2026-12-21)
+
+The owner chose the concise activity statement for the sealed invitation. The visible notice was shortened without changing the disclosed analytics, the after-opening notice, the locked payload, the printed QR, or the dashboard. No live invitation was opened during verification.
