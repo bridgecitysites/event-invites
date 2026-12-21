@@ -347,7 +347,7 @@ function renderInvite(root, data, opts) {
     env.classList.add("burst"); setTimeout(openSheet, hold);
   };
   env.appendChild(ob); box.appendChild(env);
-  box.appendChild(el("p", "note", opts.activity ? "Activity notice: the sender records view/open times, general device and browser categories, and link labels. No names, exact device models, location or IP addresses are stored." : "Nothing is saved. The whole invitation is inside this page, locked to the card."));
+  box.appendChild(el("p", "note", opts.activity ? "Basic activity and device analytics are recorded when this invitation is viewed." : "Nothing is saved. The whole invitation is inside this page, locked to the card."));
 }
 function b64uBytes(t){t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";var b=atob(t),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 var app=document.getElementById("app");
