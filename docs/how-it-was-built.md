@@ -101,3 +101,7 @@ The owner supplied the invitation details and the missing opening clip. A locked
 ## Optional activity dashboard (2026-12-21)
 
 The owner requested knowing when a QR-linked invitation was viewed or opened for R&D and explicitly approved a public write-only intake with a private dashboard. The existing locked invitation was updated without changing its QR address, wording, or media. Tracking is disclosed on the guest page, records only minimal event data, and uses a separate per-invitation write credential encrypted inside the locked payload. The maker remains untracked by default. No QR key, personal invitation data or dashboard credentials are committed.
+
+## 2026-12-21: Add a decline option to an existing card
+
+The owner asked for a red decline option at the bottom of the already published invitation. Added a fourth choice, "No, thank you", below the previous three. It prepares a polite decline in the recipient's existing SMS or email workflow and does not send anything by itself. Only this invitation's runtime and CSS changed; the encrypted payload, viewing code, QR destination, activity logging and maker remain unchanged. The four reply paths passed an isolated runtime test; visual and real-phone testing were not performed, and the headless smoke suite could not launch its missing browser executable.
