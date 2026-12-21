@@ -93,3 +93,7 @@ The owner was away from his computer and needed to print the card at once, but w
 
 ## 2026-12-20 — digital delivery
 Owner requested sending cards by text or phone. Added Send by text and Share card and link in the maker. Native share uses PNG plus private URL when supported, otherwise shares the URL. No automated sending, provider, or change to the encrypted runtime. Publish first. Phone and smoke tests pending.
+
+## Restoring an existing printed card (2026-12-21)
+
+The owner supplied the invitation details and the missing opening clip. A locked invitation was rebuilt at the original printed destination using the existing viewing code, with the supplied clip's matching audio and an animated invitation background after opening. The existing code and app security architecture remain unchanged; all personal details and media remain encrypted. No personal content or viewing code is recorded in this documentation.
