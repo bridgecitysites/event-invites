@@ -59,7 +59,7 @@ Publish the locked page first. Send by text opens the device SMS composer with t
 
 ## Optional invitation activity (2026-12-21)
 
-When the owner explicitly enables tracking for an invitation, the page displays a notice, records a successful visible load and records a tap on Open the card. The private owner dashboard shows timestamps and totals. A view does not prove a physical QR scan or a particular recipient; no visitor names, IP addresses, locations, device information, invitation wording, or QR keys are stored in the activity log. Ordinary invitations remain untracked.
+When the owner explicitly enables tracking for an invitation, the page displays a notice, records a successful visible load and records a tap on Open the card. The private owner dashboard shows timestamps and totals. A view does not prove a physical QR scan or a particular recipient; no visitor names, IP addresses, locations, exact device models, raw browser signatures, fingerprints, persistent visitor identifiers, invitation wording, or QR keys are stored in the activity log. The updated disclosed invitation may send coarse device, operating-system and browser categories and a link label; they cannot identify a visitor or prove a physical QR scan. Ordinary invitations remain untracked.
 
 ## Declining an existing invitation (2026-12-21)
 
