@@ -4,7 +4,7 @@ A card with a QR code goes in a gift basket or bouquet. The person scans it and 
 
 - **Live page (the maker):** https://bridgecitysites.github.io/event-invites/ (live since 2026-12-10; see [docs/hosting.md](docs/hosting.md))
 - **Private by design:** invitation files are locked. The public repo holds only scrambled text; the code that opens it is in the printed card's QR and nowhere else. See [docs/features-and-limits.md](docs/features-and-limits.md).
-- **No server, no database, no accounts.** One HTML file plus one vendored library. Nothing is stored anywhere except the invitation files you choose to upload.
+- **No server, no database, no accounts for ordinary invitations.** One HTML file plus one vendored library. An owner-authorized, disclosed R&D activity tracker is optional for specific locked invitation pages; see [docs/activity-tracking.md](docs/activity-tracking.md).
 
 ## How it works in one minute
 
