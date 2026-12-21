@@ -325,7 +325,7 @@ function renderInvite(root, data, opts) {
     [["yes", "Yes, I'll be there", "btn mint"], ["other", "Another time?", "btn"], ["maybe", "Let me think", "btn"], ["no", "No, thank you", "btn decline"]].forEach(function (x) {
       var b = el("button", x[2], x[1]); b.type = "button"; b.onclick = function () { showReply(x[0]); }; ask.appendChild(b);
     });
-    sh.appendChild(el("p", "note", "This page never asks for a password, a payment or an app. Your reply goes only to " + sender + ", from your own phone." + (opts.activity ? " View and opening times are recorded for the sender." : "")));
+    sh.appendChild(el("p", "note", "This page never asks for a password, a payment or an app. Your reply goes only to " + sender + ", from your own phone." + (opts.activity ? " View/open times, general device and browser categories, and link labels are recorded for the sender." : "")));
   }
 
   if (opts.autoOpen) { openSheet(); return; }
@@ -347,7 +347,7 @@ function renderInvite(root, data, opts) {
     env.classList.add("burst"); setTimeout(openSheet, hold);
   };
   env.appendChild(ob); box.appendChild(env);
-  box.appendChild(el("p", "note", opts.activity ? "Activity notice: the sender records the time of a valid invitation view and opening tap. No names, location or device details are stored in the activity log." : "Nothing is saved. The whole invitation is inside this page, locked to the card."));
+  box.appendChild(el("p", "note", opts.activity ? "Activity notice: the sender records view/open times, general device and browser categories, and link labels. No names, exact device models, location or IP addresses are stored." : "Nothing is saved. The whole invitation is inside this page, locked to the card."));
 }
 function b64uBytes(t){t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";var b=atob(t),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 var app=document.getElementById("app");
@@ -359,9 +359,31 @@ var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64uBytes(__L.iv)},key,ct)
 renderInvite(app,I.d,{bg:I.bg,fx:I.fx,activity:!!I.activity});
 if (I.activity && typeof I.activity.endpoint==="string" && /^https:\/\//.test(I.activity.endpoint)) {
   var act=I.activity, viewSent=false, viewPromise=null;
+  // Broad categories only. Do not send the raw user agent, versions, model, or persistent identifiers.
+  function generalActivityDetails(nav,search) {
+    var ua=String(nav.userAgent || ""), hint=nav.userAgentData || {}, platform=String(hint.platform || ""), os="Unknown", device="unknown", browser="Unknown";
+    if (/iPad/i.test(ua)) { os="iPadOS"; device="tablet"; }
+    else if (/iPhone|iPod/i.test(ua)) { os="iOS"; device="phone"; }
+    else if (/Android/i.test(ua+" "+platform)) { os="Android"; device=/Mobile/i.test(ua)||hint.mobile===true?"phone":"tablet"; }
+    else if (/Windows/i.test(ua+" "+platform)) { os="Windows"; device="desktop"; }
+    else if (/CrOS|Chrome OS/i.test(ua+" "+platform)) { os="ChromeOS"; device="desktop"; }
+    else if (/Macintosh|Mac OS X|macOS/i.test(ua+" "+platform)) { os="macOS"; device="desktop"; }
+    else if (/Linux/i.test(ua+" "+platform)) { os="Linux"; device="desktop"; }
+    else if (hint.mobile===true||/Mobile/i.test(ua)) { device="phone"; }
+    if (/SamsungBrowser\//i.test(ua)) browser="Samsung Internet";
+    else if (/Edg[AiOS]*\//i.test(ua)) browser="Edge";
+    else if (/OPR\/|Opera/i.test(ua)) browser="Opera";
+    else if (/Firefox\/|FxiOS\//i.test(ua)) browser="Firefox";
+    else if (/; wv\)| FBAN\/|FBAV\/|Instagram/i.test(ua)) browser="In-app browser";
+    else if (/Chrome\/|CriOS\//i.test(ua)) browser="Chrome";
+    else if (/Safari\//i.test(ua)) browser="Safari";
+    var tag=new URLSearchParams(search).get("via"), source=["qr","text","test"].indexOf(tag)>=0?tag:"unknown";
+    return {device:device,os:os,browser:browser,source:source};
+  }
+  var broadDetails=generalActivityDetails(navigator,location.search);
   function record(type) {
     try {
-      var eventId=crypto.randomUUID(), payload=JSON.stringify({inviteId:act.inviteId,eventId:eventId,type:type,token:act.token});
+      var eventId=crypto.randomUUID(), payload=JSON.stringify({inviteId:act.inviteId,eventId:eventId,type:type,token:act.token,details:broadDetails});
       function transmit(){return fetch(act.endpoint,{method:"POST",body:payload,headers:{"Content-Type":"text/plain"},mode:"cors",credentials:"omit",referrerPolicy:"no-referrer",keepalive:true}).then(function(r){if(!r.ok)throw Error("activity unavailable")});}
       return transmit().catch(function(){return transmit().catch(function(){});});
     } catch(e) {return Promise.resolve();}
