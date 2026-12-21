@@ -97,3 +97,7 @@ Owner requested sending cards by text or phone. Added Send by text and Share car
 ## Restoring an existing printed card (2026-12-21)
 
 The owner supplied the invitation details and the missing opening clip. A locked invitation was rebuilt at the original printed destination using the existing viewing code, with the supplied clip's matching audio and an animated invitation background after opening. The existing code and app security architecture remain unchanged; all personal details and media remain encrypted. No personal content or viewing code is recorded in this documentation.
+
+## Optional activity dashboard (2026-12-21)
+
+The owner requested knowing when a QR-linked invitation was viewed or opened for R&D and explicitly approved a public write-only intake with a private dashboard. The existing locked invitation was updated without changing its QR address, wording, or media. Tracking is disclosed on the guest page, records only minimal event data, and uses a separate per-invitation write credential encrypted inside the locked payload. The maker remains untracked by default. No QR key, personal invitation data or dashboard credentials are committed.
