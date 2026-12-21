@@ -95,6 +95,8 @@ textarea{min-height:96px;resize:vertical}
 .sheet .btn:not(.mint){background:#fff;border-color:#cdbfe0;color:#2b1238}
 .sheet .btn.mint{color:#06241a}
 .ask .btn{min-height:50px}
+.sheet .ask .btn.decline{background:#b42335;border-color:#b42335;color:#fff}
+.sheet .ask .btn.decline:hover{background:#941b2c;border-color:#941b2c}
 .reply{margin-top:16px;border-top:1px dashed #cdbfe0;padding-top:16px}
 .reply p{margin:0 0 8px}
 .reply pre{white-space:pre-wrap;background:#fff;border:1px solid #e2d8ee;border-radius:8px;padding:10px;font:15px/1.4 var(--body);margin:0 0 10px}
@@ -282,6 +284,7 @@ function renderInvite(root, data, opts) {
       var w = whenText(d.d), text;
       if (kind === "yes") text = "Yes, I'd love to." + (w ? " See you " + w.replace(/\.$/, "") + "." : "");
       else if (kind === "other") text = "I'd love to, but could we find a different time?";
+      else if (kind === "no") text = "Thank you for the invitation, but I won't be able to make it.";
       else text = "Thank you for the invitation. I need a little time to think, and I'll get back to you soon.";
       reply.textContent = "";
       reply.appendChild(el("p", "", "Send this to " + sender + ":"));
@@ -319,7 +322,7 @@ function renderInvite(root, data, opts) {
         after.appendChild(ab); after.classList.remove("hide");
       } else after.classList.add("hide");
     }
-    [["yes", "Yes, I'll be there", "btn mint"], ["other", "Another time?", "btn"], ["maybe", "Let me think", "btn"]].forEach(function (x) {
+    [["yes", "Yes, I'll be there", "btn mint"], ["other", "Another time?", "btn"], ["maybe", "Let me think", "btn"], ["no", "No, thank you", "btn decline"]].forEach(function (x) {
       var b = el("button", x[2], x[1]); b.type = "button"; b.onclick = function () { showReply(x[0]); }; ask.appendChild(b);
     });
     sh.appendChild(el("p", "note", "This page never asks for a password, a payment or an app. Your reply goes only to " + sender + ", from your own phone." + (opts.activity ? " View and opening times are recorded for the sender." : "")));
